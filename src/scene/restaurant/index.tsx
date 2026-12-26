@@ -1,16 +1,17 @@
-import { counter, room } from '@/shared/layout';
-import { toon } from '@/shared/toon';
+import { Outlines } from '@react-three/drei';
+import { outline } from '@/shared/palette';
+import { batches } from './interior';
 
-/** Placeholder: back wall and counter only. */
+/** Everything inside the shop except the chef, the food and the achievements. */
 export function Restaurant() {
   return (
-    <>
-      <mesh position={[0, room.height / 2, -room.depth]} material={toon('#d9a066')}>
-        <boxGeometry args={[room.width, room.height, 0.1]} />
-      </mesh>
-      <mesh position={[0, counter.topY / 2, counter.z]} material={toon('#8f563b')}>
-        <boxGeometry args={[counter.width, counter.topY, counter.depth]} />
-      </mesh>
-    </>
+    // drei has it backwards: `screenspace` is what makes the thickness count in metres
+    <group matrixAutoUpdate={false}>
+      {batches.map(({ geometry, material, outlined }, i) => (
+        <mesh key={i} geometry={geometry} material={material} matrixAutoUpdate={false}>
+          {outlined && <Outlines screenspace thickness={0.014} color={outline} />}
+        </mesh>
+      ))}
+    </group>
   );
 }

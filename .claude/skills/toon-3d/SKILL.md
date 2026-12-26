@@ -9,7 +9,7 @@ Read `docs/design.md` for colors and shapes, and `src/shared/layout.ts` for posi
 
 1. **Primitives only:** box, cylinder, capsule, sphere, lathe, extrude, drei `RoundedBox`. Chunky, rounded, slightly exaggerated.
 2. **Material:** `themed()`, `toon()` or `glow()` from `@/shared/toon` with colors from `@/shared/palette`. They are shared, so never mutate them.
-3. **Outlines:** drei `<Outlines>` on main silhouettes only. Each one is an extra draw call.
+3. **Outlines:** drei `<Outlines>` on main silhouettes only. Each one is an extra draw call. Always pass `screenspace`: despite its name, that is what makes `thickness` count in metres (without it, pixels). Run merged geometry through `mergeVertices` first, because Outlines recomputes the normals of non-indexed geometry and spoils its shading.
 4. **Segments:** cylinders 16, spheres 20x14, small parts 8. Nobody sees more in flat shading.
 5. **Repeats:** three or more of the same thing means `<Instances>` or a merged geometry.
 6. **Static parts:** build geometry at module level or in `useMemo`. Set `matrixAutoUpdate={false}` on large static groups after placing them.
