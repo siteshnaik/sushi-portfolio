@@ -29,7 +29,7 @@ const freePort = () =>
     });
   });
 
-const giveUpAt = Date.now() + 8 * 60_000;
+const giveUpAt = Date.now() + 40 * 60_000;
 for (;;) {
   try {
     writeFileSync(lock, String(process.pid), { flag: 'wx' });
@@ -45,7 +45,7 @@ for (;;) {
   }
   if (owner && !isRunning(owner)) rmSync(lock, { force: true });
   else if (Date.now() > giveUpAt) {
-    console.error(`Still waiting for process ${owner} after 8 minutes, giving up.`);
+    console.error(`Still waiting for process ${owner} after 40 minutes, giving up.`);
     process.exit(1);
   } else await sleep(500);
 }

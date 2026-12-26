@@ -1,18 +1,23 @@
 # Progress
 
-Paused 2026-12-27 at the user's request.
+## Cloud environment (checked 2026-12-26 UTC)
+- **Installed:** `npm ci` worked, 140 packages, 0 known vulnerabilities.
+- **Blocked:** Firefox. The network settings refuse `cdn.playwright.dev`, `playwright.download.prss.microsoft.com` and Mozilla's own download hosts, so **no Firefox test has run in the cloud**.
+- **Used instead:** the Chromium that comes with the cloud machine: `CHECK_BROWSER=chromium npm run check`. Without that variable the tests still use Firefox.
+- **Blocked:** `api.open-meteo.com` and `geocoding-api.open-meteo.com`, so the weather app can only be tested with mocked replies here.
+- **Passed:** type check, 17 of 17 unit tests, 27 of 27 browser tests (Chromium). The groundwork broke nothing except a missing favicon, which is now added.
 
 ## Done
-- Step 0 setup, Step 1 ideas (`docs/design.md`), Step 2 prototype: restaurant, street, camera, chef. All 27 Firefox tests passed on it, up to commit ea0b45f.
-- Shared groundwork for Step 3: routing, panels, empty slots for the new parts, a separate test queue for the project apps. Type check and 17 unit tests pass. **Its Firefox run was stopped before giving a result, so run it first.**
+- Step 0 setup, Step 1 ideas (`docs/design.md`), Step 2 prototype: restaurant, street, camera, chef.
+- Shared groundwork for Step 3: routing, panels, empty slots for the new parts, a separate test queue for the project apps.
 
-## Next
-1. `npm run check`, and fix anything the groundwork broke.
-2. Step 3, nine agents, one per folder: `scene/dishes`, `ui/menu`, `ui/quick`, `scene/wall`, `scene/extras` and `projects/game` on Opus; `projects/tasks`, `projects/weather`, `projects/beats` on Sonnet.
-   - Keep the button names used by tests: Enter restaurant, See the menu, Look at the wall, Back, Order <project>.
-   - Project apps link back to `../../index.html#/project/<id>` and check that their copy in `projects.ts` is true.
-3. Join everything, then Step 4: five testers, at most two rounds of fixes.
-4. Step 5: GitHub Pages. The user signs in and must approve publishing first.
+## In progress
+- Step 3, the nine parts described in `docs/cloud-build.md`.
 
-## Open
-- The user approved continuing but has not reported the real fps on their Radeon R4. Ask for it.
+## Choices made while the owner was away
+- Chromium stands in for Firefox in the cloud (see above).
+- `scripts/check.mjs` waits up to 40 minutes for its turn instead of 8, because nine agents share it.
+
+## Open for the owner
+- Run `npm run check` once on your own computer, to get a real Firefox result.
+- The real fps on the Radeon R4 is still unknown. Open the site with `?fps`.
