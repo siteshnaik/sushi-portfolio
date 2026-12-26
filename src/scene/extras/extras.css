@@ -1,0 +1,240 @@
+/* A column in the bottom left corner: sound at the bottom, the current view's extras above it. */
+.extras {
+  position: fixed;
+  z-index: 2;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+
+.extras .button {
+  width: 48px;
+  padding: 0;
+  font-size: 15px;
+}
+
+/* Icons only where space is short; screen readers still get the words. */
+.extras .button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 1101px) {
+  .extras:not([data-stage='menu'], [data-stage='wall']) .button {
+    gap: 8px;
+    width: auto;
+    padding: 0 14px 0 10px;
+  }
+
+  .extras:not([data-stage='menu'], [data-stage='wall']) .button span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+.extras .button[aria-pressed='true'] {
+  background: var(--marigold);
+}
+
+.extras svg {
+  flex: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.extras .solid {
+  fill: var(--celadon);
+}
+
+.extras [aria-pressed='true'] .solid {
+  fill: var(--surface);
+}
+
+/* Up close the cat sits right above, so this view gets a low row. */
+.extras[data-stage='menu'] {
+  flex-direction: row-reverse;
+}
+
+@media (max-height: 480px) {
+  .extras {
+    flex-direction: row-reverse;
+  }
+}
+
+/* The project list lies over the counter here. */
+@media (max-width: 767px) {
+  .extras[data-stage='menu'] .button:not(.extras-sound) {
+    display: none;
+  }
+}
+
+.ticket .sheet-body {
+  position: relative;
+  padding-top: 40px;
+}
+
+/* the hole for the order spike */
+.ticket .sheet-body::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  background: #08262f;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.ticket .sheet-head {
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 2.5px solid var(--ink);
+}
+
+@media (min-width: 600px) {
+  .ticket-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+.ticket-line {
+  padding: 0 0 14px;
+  margin-bottom: 12px;
+  border-bottom: 2px dashed var(--celadon);
+}
+
+.ticket-line > label,
+.ticket-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.ticket-line small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ticket input:not([type='radio']),
+.ticket textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.ticket textarea {
+  resize: vertical;
+}
+
+.ticket input[aria-invalid='true'],
+.ticket [aria-invalid='true'] .ticket-options label {
+  border-color: #a8321b;
+}
+
+.ticket-error {
+  margin: 6px 0 0;
+  color: #a8321b;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.ticket-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ticket-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.ticket-options label:hover {
+  background: var(--mint);
+}
+
+.ticket-options label:has(:checked) {
+  background: #ffe2a6;
+}
+
+.ticket-options input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cobalt);
+}
+
+.ticket-notice {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: var(--mint);
+  border-radius: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ticket-send {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.ticket-done {
+  margin: 4px 0 14px;
+  font: 400 20px/1.45 var(--title);
+}
+
+.ticket-receipt {
+  margin: 0 0 18px;
+  border-top: 2px dashed var(--celadon);
+}
+
+.ticket-receipt div {
+  padding: 10px 0;
+  border-bottom: 2px dashed var(--celadon);
+}
+
+.ticket-receipt dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ticket-receipt dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
