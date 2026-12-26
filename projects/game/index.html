@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Dragon Roll Rush: a small 3D arcade game about growing and serving a sushi dragon." />
+    <meta name="theme-color" content="#17323a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Dragon Roll Rush</title>
+  </head>
+  <body data-state="start">
+    <main>
+      <canvas id="view" tabindex="-1" role="img" aria-label="A sushi dragon flying along a conveyor belt"></canvas>
+      <div id="pops" aria-hidden="true"></div>
+
+      <div id="hud" hidden>
+        <p class="chip score"><span class="label">Score</span> <b id="score">0</b></p>
+        <p class="chip" id="hearts" role="img" aria-label="3 hearts left"></p>
+        <button class="button icon" id="pause" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <p class="chip roll" id="roll"></p>
+      </div>
+      <p id="toast" role="status"></p>
+
+      <section class="overlay" id="start" aria-labelledby="start-title">
+        <div class="panel card">
+          <h1 id="start-title">Dragon Roll Rush</h1>
+          <p class="lead">Grow your roll, then serve it before you lose it.</p>
+          <ul class="rules">
+            <li>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="23" width="34" height="15" rx="7.5" fill="#fbfaef" /><path d="M5 25c0-9 8-14 19-14s19 5 19 14c0 2-2 3-5 2-9-3-19-3-28 0-3 1-5 0-5-2z" fill="#ff8a5c" /><path d="M17 15l-3 6M25 14l-2 6M33 16l-1 6" stroke="#ffd2b8" stroke-width="3" /></svg>
+              <span><b>Grab sushi.</b> Each piece makes your roll longer.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="33" rx="20" ry="8" fill="#f2fbf5" /><ellipse cx="24" cy="32" rx="11" ry="3.6" fill="none" stroke="#2456a6" /><path d="M20 5h8v9h6L24 24 14 14h6z" fill="#ffb52e" /></svg>
+              <span><b>Cross a plate to serve.</b> A long roll is worth far more than two short ones.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="39" rx="18" ry="5" fill="#e8703a" /><path d="M24 5c1 6 7 6 6 12 5 2 4 6 3 8 5 2 5 13-2 14H17c-7-1-7-12-2-14-1-2-2-6 3-8-1-6 5-6 6-12z" fill="#8cc63f" /><path d="M16 26l5 3M32 26l-5 3" /><path d="M20 35h8" /></svg>
+              <span><b>Dodge wasabi, bottles and chopsticks.</b> Your tail swings wide, so turn early.</span>
+            </li>
+          </ul>
+          <dl class="keys">
+            <div><dt>Keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></dd></div>
+            <div><dt>Mouse</dt><dd>Move left and right</dd></div>
+            <div><dt>Touch</dt><dd>Slide one thumb</dd></div>
+            <div><dt>Pause</dt><dd><kbd>P</kbd> or <kbd>Esc</kbd></dd></div>
+          </dl>
+          <p class="best">Best score: <b data-best>0</b></p>
+          <div class="actions">
+            <button class="button primary big" id="play" type="button">Play</button>
+            <button class="button" data-sound type="button">Sound: off</button>
+          </div>
+          <a class="back" href="../../index.html#/project/game">Back to restaurant</a>
+        </div>
+      </section>
+
+      <section class="overlay dim" id="paused" aria-labelledby="paused-title" hidden>
+        <div class="panel card small">
+          <h2 id="paused-title">Paused</h2>
+          <p>Your roll stays warm. Press <kbd>P</kbd> or Resume to go on.</p>
+          <div class="actions column">
+            <button class="button primary big" id="resume" type="button">Resume</button>
+            <button class="button" data-restart type="button">Start over</button>
+            <button class="button" data-sound type="button">Sound: off</button>
+          </div>
+          <a class="back" href="../../index.html#/project/game">Back to restaurant</a>
+        </div>
+      </section>
+
+      <section class="overlay dim" id="over" aria-labelledby="over-title" hidden>
+        <div class="panel card small">
+          <h2 id="over-title">Kitchen closed</h2>
+          <p class="record" id="record">New best score!</p>
+          <p class="final"><span>Score</span> <b id="final">0</b></p>
+          <p class="best">Best score: <b data-best>0</b></p>
+          <p id="summary"></p>
+          <div class="actions column">
+            <button class="button primary big" data-restart id="again" type="button">Play again</button>
+          </div>
+          <a class="back" href="../../index.html#/project/game">Back to restaurant</a>
+        </div>
+      </section>
+
+      <section class="overlay dim" id="broken" aria-labelledby="broken-title" hidden>
+        <div class="panel card small" role="alert">
+          <h2 id="broken-title">The 3D view is not available</h2>
+          <p id="broken-text"></p>
+          <div class="actions column">
+            <button class="button primary" id="reload" type="button">Reload the page</button>
+          </div>
+          <a class="back" href="../../index.html#/project/game">Back to restaurant</a>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -43,7 +43,7 @@ export const projects: Project[] = [
     id: 'game',
     title: 'Arcade Game',
     dish: 'Dragon roll',
-    summary: 'A small 3D arcade game that runs in the browser with nothing to install.',
+    summary: 'Steer a sushi dragon, grow its tail and serve it before you lose it. A small 3D arcade game with nothing to install.',
     href: 'projects/game/index.html',
     problem: 'Browser games often need a long download before the fun starts.',
     decision: 'Every model is built in code, so there are no asset files to wait for.',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
       fish: { label: 'Three.js', note: 'It draws the 3D world and everything moving in it.' },
       nori: { label: 'localStorage', note: 'It keeps your best score on this device.' },
       soy: { label: 'Vite, Playwright', note: 'Vite for development and builds. Playwright checks in a real browser that the game loads and starts.' },
-      wasabi: { label: 'Fair speed everywhere', note: 'The game runs at the same pace on slow and fast computers. Movement follows elapsed time, not the number of frames drawn.' },
+      wasabi: { label: 'Fair speed everywhere', note: 'The game runs at the same pace on slow and fast computers. The rules move in 60 equal steps per second, however many frames are drawn.' },
     },
   },
   {

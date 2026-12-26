@@ -1,0 +1,462 @@
+/* The look of the restaurant's panels and buttons. Colors match src/shared/palette.ts. */
+:root {
+  --ink: #17323a;
+  --surface: #f2fbf5;
+  --mint: #d7efe4;
+  --cobalt: #2456a6;
+  --marigold: #ffb52e;
+  --title: 'RocknRoll One', system-ui, sans-serif;
+  --text: 'Zen Maru Gothic', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  color: var(--ink);
+  background: linear-gradient(#5db7d4, #ddf2c8);
+  font: 500 16px/1.5 var(--text);
+}
+
+p,
+h1,
+h2,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  box-shadow: none;
+}
+
+/* No scrolling, zooming or text selection under a playing thumb. */
+[data-state='playing'] main {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-state='playing'] #view {
+  cursor: none;
+}
+
+.panel {
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--ink);
+  font: 700 1em/1.2 var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button:hover {
+  background: var(--mint);
+}
+
+.button:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.button.primary {
+  background: var(--marigold);
+}
+
+.button.primary:hover {
+  background: #ffc75c;
+}
+
+.button.big {
+  min-height: 56px;
+  font: 400 22px/1 var(--title);
+}
+
+.button.icon {
+  width: 48px;
+  padding: 0;
+}
+
+svg {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon svg {
+  width: 24px;
+  stroke-width: 4;
+}
+
+/* Score, hearts and roll */
+
+#hud {
+  position: fixed;
+  inset: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  display: grid;
+  grid-template: auto auto 1fr / 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 2px 14px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  justify-self: start;
+}
+
+.chip b {
+  font: 400 22px/1 var(--title);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#hearts {
+  gap: 4px;
+  justify-self: center;
+}
+
+#hearts svg {
+  width: 24px;
+  height: 24px;
+  fill: #e4404f;
+}
+
+#hearts svg.lost {
+  fill: #c4d6d0;
+}
+
+#pause {
+  justify-self: end;
+  pointer-events: auto;
+}
+
+.roll {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 40px;
+  background: var(--ink);
+  color: #fff;
+  border-color: #fff;
+}
+
+.roll b {
+  color: var(--marigold);
+}
+
+/* On a wide screen everything stands to the left, off the belt. */
+@media (min-width: 700px) {
+  #hud {
+    padding: 18px 22px 0;
+    grid-template: auto auto auto 1fr / 1fr auto;
+  }
+
+  #hearts,
+  .roll {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  #hearts {
+    grid-row: 2;
+  }
+
+  .roll {
+    grid-row: 3;
+  }
+
+  #pause {
+    grid-area: 1 / 2;
+  }
+
+  .score b {
+    font-size: 30px;
+  }
+}
+
+#toast {
+  position: fixed;
+  top: 24%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px 18px;
+  transform: translateX(-50%);
+  color: var(--ink);
+  background: var(--marigold);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  font: 400 20px/1.3 var(--title);
+  text-align: center;
+  pointer-events: none;
+}
+
+#toast:empty,
+body:not([data-state='playing']) #toast {
+  visibility: hidden;
+}
+
+#pops {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #fff;
+  font: 400 24px/1 var(--title);
+  white-space: nowrap;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+}
+
+.pop.serve {
+  color: var(--marigold);
+  font-size: 44px;
+}
+
+.pop.bad {
+  color: #ffb3a3;
+  font-size: 28px;
+}
+
+/* Screens */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  padding: 14px;
+  overflow: auto;
+}
+
+.overlay.dim {
+  background: rgb(8 38 47 / 62%);
+}
+
+.card {
+  width: min(430px, 100%);
+  margin: auto;
+  padding: 22px 24px 12px;
+}
+
+.card.small {
+  width: min(360px, 100%);
+  text-align: center;
+}
+
+h1,
+h2 {
+  font: 400 32px/1.15 var(--title);
+}
+
+h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.lead {
+  margin-top: 4px;
+}
+
+.rules {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  list-style: none;
+  line-height: 1.35;
+}
+
+.rules li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  background: var(--mint);
+  border-radius: 10px;
+  line-height: 1.4;
+}
+
+dt {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 0 6px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  font: 700 14px/22px var(--text);
+  text-align: center;
+}
+
+.best {
+  margin: 10px 0;
+}
+
+.best b,
+.final b {
+  font-family: var(--title);
+  font-weight: 400;
+}
+
+.final b {
+  display: block;
+  font-size: 56px;
+  line-height: 1.1;
+}
+
+.record {
+  display: inline-block;
+  margin: 4px 0 10px;
+  padding: 2px 14px;
+  background: var(--marigold);
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions .primary {
+  flex: 1 1 150px;
+}
+
+.actions.column {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 16px;
+}
+
+.actions.column .primary {
+  flex: none;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  #start .card {
+    margin: auto auto auto clamp(20px, 6vw, 110px);
+  }
+}
+
+@media (max-width: 600px) {
+  #start {
+    padding: 10px;
+  }
+
+  /* The dragon flies above the card. */
+  #start .card {
+    margin: auto auto 0;
+    padding: 14px 16px 4px;
+    font-size: 15px;
+  }
+
+  #start h1 {
+    font-size: 26px;
+  }
+
+  .rules {
+    gap: 4px;
+    margin: 8px 0;
+  }
+
+  .rules li {
+    grid-template-columns: 36px 1fr;
+  }
+
+  .keys {
+    padding: 6px 10px;
+    gap: 2px 12px;
+  }
+
+  #start .best {
+    margin: 6px 0;
+  }
+
+  .back {
+    margin-top: 4px;
+  }
+}
