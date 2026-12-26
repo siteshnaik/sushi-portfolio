@@ -15,6 +15,9 @@ export interface Project {
   dish: string;
   summary: string;
   href: string;
+  /** The recipe card: why it exists and the main choice behind it. */
+  problem: string;
+  decision: string;
   /** Short tool name and a plain explanation for each ingredient. */
   ingredients: Record<IngredientId, { label: string; note: string }>;
 }
@@ -26,6 +29,8 @@ export const projects: Project[] = [
     dish: 'Salmon nigiri',
     summary: 'A drag and drop task board that remembers your tasks when you come back.',
     href: 'projects/tasks/index.html',
+    problem: 'Small to-do lists get lost, and most task apps want an account first.',
+    decision: 'Everything stays in the browser, so it opens instantly and needs no sign-up.',
     ingredients: {
       rice: { label: 'TypeScript', note: 'Each task and column has a defined type, so many mistakes show up before the code runs.' },
       fish: { label: 'React', note: 'It redraws the board whenever a task is added, moved or removed.' },
@@ -40,6 +45,8 @@ export const projects: Project[] = [
     dish: 'Dragon roll',
     summary: 'A small 3D arcade game that runs in the browser with nothing to install.',
     href: 'projects/game/index.html',
+    problem: 'Browser games often need a long download before the fun starts.',
+    decision: 'Every model is built in code, so there are no asset files to wait for.',
     ingredients: {
       rice: { label: 'TypeScript', note: 'It holds the game rules, scoring and movement.' },
       fish: { label: 'Three.js', note: 'It draws the 3D world and everything moving in it.' },
@@ -54,6 +61,8 @@ export const projects: Project[] = [
     dish: 'Tuna maki',
     summary: 'Search for a city and see its current conditions and forecast, live.',
     href: 'projects/weather/index.html',
+    problem: 'Weather sites bury the forecast under ads and extra clicks.',
+    decision: 'One screen answers three questions: now, the next hours and this week.',
     ingredients: {
       rice: { label: 'TypeScript', note: 'Types describe the weather data, so the code knows what to expect from each response.' },
       fish: { label: 'Open-Meteo API', note: 'It provides live weather data without a key.' },
@@ -68,6 +77,8 @@ export const projects: Project[] = [
     dish: 'Tamago nigiri',
     summary: 'A step-by-step beat maker with a visualizer that moves to your music.',
     href: 'projects/beats/index.html',
+    problem: 'Music software is intimidating if you only want to try an idea.',
+    decision: 'All sounds are generated live, so there are no samples to load.',
     ingredients: {
       rice: { label: 'TypeScript', note: 'It runs the step grid, the tempo and the playback controls.' },
       fish: { label: 'Web Audio API', note: 'Built into the browser, it makes the sounds and feeds the visualizer.' },

@@ -14,6 +14,10 @@ export const anchors = {
   chef: [0, 0, -4.2], // feet, facing +z
   dish: [0, 1.05, -2.85], // centre of the plate's underside
   wall: [-4, 1.9, -2.5], // centre of the achievements wall, facing +x
+  viewedPlates: [-0.8, 1.05, -2.8], // stack of plates from projects already viewed
+  bell: [0.85, 1.05, -2.75],
+  luckyCat: [-1.35, 1.05, -3.1],
+  belt: [-3.65, 0.85, -2.5], // skill plates, along z under the achievements
 } satisfies Record<string, Vec3>;
 
 export const cameraShots: Record<Stage, { position: Vec3; target: Vec3 }> = {

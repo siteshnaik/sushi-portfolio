@@ -12,11 +12,15 @@ const pages = Object.fromEntries(
     .filter(([, file]) => existsSync(file)),
 );
 
+// CHECK_APP=tasks builds that app alone into its own folder, for `npm run check`.
+const app = process.env.CHECK_APP;
+const input = app ? { [app]: pages[app] } : { main: at('./index.html'), ...pages };
+
 export default defineConfig({
   base: './', // relative URLs work under any GitHub Pages path
   plugins: [react()],
   resolve: { alias: { '@': at('./src') } },
-  build: { rollupOptions: { input: { main: at('./index.html'), ...pages } } },
+  build: { outDir: app ? `dist-apps/${app}` : 'dist', rollupOptions: { input } },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}', 'projects/**/*.test.{ts,tsx}'],

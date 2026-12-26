@@ -1,13 +1,33 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { projects } from './shared/projects';
+import { Component, lazy, type ReactNode, Suspense, useEffect } from 'react';
+import { ExtrasPanel } from './scene/extras/Panel';
+import { WallPanel } from './scene/wall/Panel';
+import { startRouting } from './shared/routes';
 import { useSite } from './shared/store';
+import { Interface } from './ui/menu';
+import { Cv, QuickMenu } from './ui/quick';
 
 const Scene = lazy(() => import('./scene/Scene'));
 
+/** If the 3D fails to load or crashes, the visitor gets the Quick Menu instead of a blank page. */
+class SceneGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    useSite.getState().setQuick(true);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 export function App() {
   const stage = useSite((s) => s.stage);
-  const { enter, openMenu, lookAtWall, back, serve, toggleTime } = useSite.getState();
+  const quick = useSite((s) => s.quick);
+  const scene = useSite((s) => s.scene);
 
+  useEffect(startRouting, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && useSite.getState().skip();
     window.addEventListener('keydown', onKey);
@@ -16,25 +36,25 @@ export function App() {
 
   return (
     <main data-stage={stage}>
-      <div className="stage">
-        <Suspense fallback={null}>
-          <Scene />
-        </Suspense>
-      </div>
-      {/* Temporary controls, replaced by ui/menu in Step 3. */}
-      <nav className="skeleton-controls" aria-label="Restaurant">
-        {stage === 'street' && <button onClick={enter}>Enter restaurant</button>}
-        {stage === 'counter' && <button onClick={openMenu}>See the menu</button>}
-        {stage === 'counter' && <button onClick={lookAtWall}>Look at the wall</button>}
-        {stage === 'menu' &&
-          projects.map((p) => (
-            <button key={p.id} onClick={() => serve(p.id)}>
-              Order {p.title}
-            </button>
-          ))}
-        {stage !== 'street' && <button onClick={back}>Back</button>}
-        <button onClick={toggleTime}>Day / night</button>
-      </nav>
+      {quick ? (
+        <QuickMenu />
+      ) : (
+        <>
+          <div className="stage">
+            {scene && (
+              <SceneGuard>
+                <Suspense fallback={null}>
+                  <Scene />
+                </Suspense>
+              </SceneGuard>
+            )}
+          </div>
+          <Interface />
+          <WallPanel />
+        </>
+      )}
+      <ExtrasPanel />
+      <Cv />
     </main>
   );
 }

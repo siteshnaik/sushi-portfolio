@@ -1,12 +1,16 @@
 import { Canvas } from '@react-three/fiber';
+import { SceneHealth } from '@/shared/SceneHealth';
 import { FpsCounter, showFps } from '@/shared/FpsCounter';
 import { cameraShots } from '@/shared/layout';
 import { useSite } from '@/shared/store';
 import { ThemeDriver } from '@/shared/ThemeDriver';
 import { CameraRig } from './camera';
 import { Chef } from './chef';
+import { Dishes } from './dishes';
+import { Extras } from './extras';
 import { Restaurant } from './restaurant';
 import { Street } from './street';
+import { Wall } from './wall';
 
 export default function Scene() {
   const quality = useSite((s) => s.quality);
@@ -22,6 +26,10 @@ export default function Scene() {
       <Street />
       <Restaurant />
       <Chef />
+      <Dishes />
+      <Wall />
+      <Extras />
+      <SceneHealth />
       {showFps && <FpsCounter />}
     </Canvas>
   );

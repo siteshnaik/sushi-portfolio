@@ -1,11 +1,15 @@
 // Builds, then runs the given Firefox tests. Agents queue on a lock so only one
 // build and one browser run at a time.  Usage: npm run check -- e2e/chef.spec.ts
+// Project apps have their own queue and build alone: npm run check -- --app tasks e2e/tasks.spec.ts
 import { spawnSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const lock = 'node_modules/.check-lock';
+const args = process.argv.slice(2);
+if (args[0] === '--app') [, process.env.CHECK_APP] = args.splice(0, 2);
+
+const lock = process.env.CHECK_APP ? 'node_modules/.check-lock-apps' : 'node_modules/.check-lock';
 
 const isRunning = (pid) => {
   try {
@@ -53,7 +57,7 @@ let status = 1;
 try {
   status = run('node_modules/vite/bin/vite.js', ['build', '--logLevel', 'warn']);
   process.env.CHECK_PORT = String(await freePort());
-  if (status === 0) status = run('node_modules/@playwright/test/cli.js', ['test', ...process.argv.slice(2)]);
+  if (status === 0) status = run('node_modules/@playwright/test/cli.js', ['test', ...args]);
 } finally {
   rmSync(lock, { force: true });
 }

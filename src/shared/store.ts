@@ -5,6 +5,8 @@ import { type IngredientId, type ProjectId, projects } from './projects';
 export type Stage = 'street' | 'counter' | 'menu' | 'dish' | 'wall';
 export type TimeOfDay = 'day' | 'night';
 export type Quality = 'high' | 'low';
+/** HTML sheets that open over any view. */
+export type Panel = 'cv' | 'contact' | 'name';
 
 export const NAME_MAX = 24;
 const NAME_KEY = 'sushi.name';
@@ -46,6 +48,18 @@ export function startFrom(search: string) {
   };
 }
 
+function hasWebGL() {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
+/** Small screens load the 3D only once the visitor asks for it. Test links always do. */
+export const wants3d = (width: number, search: string) =>
+  width >= 768 || ['stage', 'fps'].some((key) => new URLSearchParams(search).has(key));
+
 interface State {
   stage: Stage;
   project: ProjectId | null;
@@ -57,7 +71,15 @@ interface State {
   time: TimeOfDay;
   quality: Quality;
   sound: boolean;
+  /** The 2D version is showing and the 3D scene is not mounted. */
   quick: boolean;
+  panel: Panel | null;
+  /** Whether the 3D scene should be loaded at all. */
+  scene: boolean;
+  /** True once the 3D scene has drawn its first frame. */
+  sceneReady: boolean;
+  /** Projects already served, in order. */
+  viewed: ProjectId[];
   name: string;
   enter: () => void;
   openMenu: () => void;
@@ -71,6 +93,8 @@ interface State {
   setQuality: (quality: Quality) => void;
   toggleSound: () => void;
   setQuick: (quick: boolean) => void;
+  setPanel: (panel: Panel | null) => void;
+  setSceneReady: (ready: boolean) => void;
   setName: (name: string) => void;
 }
 
@@ -80,12 +104,20 @@ export const useSite = create<State>()((set) => ({
   skips: 0,
   quality: 'high',
   sound: false,
-  quick: false,
+  quick: !hasWebGL(),
+  panel: null,
+  scene: wants3d(window.innerWidth, location.search),
+  sceneReady: false,
+  viewed: [],
   name: readName(),
-  enter: () => set({ stage: 'counter' }),
+  enter: () => set({ stage: 'counter', scene: true, quick: false }),
   openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
   serve: (project) => set({ stage: 'dish', project, ingredient: null, served: false }),
-  finishServing: () => set((s) => (s.stage === 'dish' ? { served: true } : {})),
+  finishServing: () => 
+    set((s) => {
+      if (s.stage !== 'dish' || !s.project) return {};
+      return { served: true, viewed: s.viewed.includes(s.project) ? s.viewed : [...s.viewed, s.project] };
+    }),
   skip: () => set((s) => ({ skips: s.skips + 1 })),
   lift: (ingredient) => set({ ingredient }),
   lookAtWall: () => set({ stage: 'wall', project: null, ingredient: null }),
@@ -95,7 +127,9 @@ export const useSite = create<State>()((set) => ({
   toggleTime: () => set((s) => ({ time: s.time === 'day' ? 'night' : 'day' })),
   setQuality: (quality) => set({ quality }),
   toggleSound: () => set((s) => ({ sound: !s.sound })),
-  setQuick: (quick) => set({ quick }),
+  setQuick: (quick) => set(quick ? { quick } : { quick, scene: true }),
+  setPanel: (panel) => set({ panel }),
+  setSceneReady: (sceneReady) => set({ sceneReady }),
   setName: (raw) => {
     const name = cleanName(raw);
     try {
