@@ -8,6 +8,7 @@ Cartoon 3D sushi restaurant portfolio. Vite, React 19, TypeScript, React Three F
 - `npm run check -- e2e/<name>.spec.ts`: builds, then runs those Firefox tests. Agents queue automatically, so always use this instead of `build` or `e2e`.
 - Project apps test in their own queue, built alone: `npm run check -- --app tasks e2e/tasks.spec.ts`. The app is served at `/projects/tasks/index.html`.
 - Browser runs are slow and shared. Batch your changes, use `-g` for single tests, and run your full spec only at the end.
+- Without Firefox (cloud machines), prefix with `CHECK_BROWSER=chromium`, and say so in your report.
 - If `node` is not found: `$env:Path = "$env:LOCALAPPDATA\Programs\nodejs;$env:Path"`
 
 ## Ownership (this prevents clashes)
@@ -26,6 +27,8 @@ Cartoon 3D sushi restaurant portfolio. Vite, React 19, TypeScript, React Three F
 - Open any view directly: `?stage=dish&project=game&time=night`, plus `&fps` for the counter.
 - `routes.ts`: every view has an address (`#/project/tasks`, `#/menu`, `#/wall`, `#/quick`, `#/cv`, `#/contact`). It follows the store by itself.
 - `panel` opens HTML sheets, `scene`/`sceneReady` say if the 3D is wanted and drawn, `viewed` lists served projects.
+- `Sheet.tsx` is the modal for every panel. `styles.css` has the color variables, `.panel`, `.button` and `.button.primary`.
+- `say(text)` makes the chef call out a line, such as `chefLines.bell`.
 - HTML parts load before the 3D, so `src/ui` and every `Panel.tsx` must never import three, drei or a scene file.
 - drei `<Html>` needs a fixed `portal`, as in `scene/chef/Bubble.tsx`.
 - `docs/design.md` is the approved design. Follow it.

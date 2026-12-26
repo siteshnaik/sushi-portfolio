@@ -36,6 +36,11 @@ export const chefLines = {
     "No rush. I'll just polish this knife. Again.",
     "Tip: click any ingredient and I'll tell you what it's made of.",
   ],
+  bell: [
+    'Hai! I heard you the first time.',
+    'Ding! Best sound in the whole restaurant.',
+    'Coming! The rice waits for nobody.',
+  ],
   cat: ["You found the cat's secret! Even I had to work here a year to see that."],
   goodbye: ['Arigatou gozaimashita! Come back hungry, and tell a friend about {name}.'],
 } satisfies Record<string, string[]>;

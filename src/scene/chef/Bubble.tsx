@@ -50,6 +50,14 @@ function useLine() {
     setLine((old) => ({ text, count: old.count + 1 }));
   }, [stage, time, project, served]);
 
+  const shout = useSite((s) => s.shout);
+  const heard = useRef(shout.count);
+  useEffect(() => {
+    if (heard.current === shout.count) return;
+    heard.current = shout.count;
+    setLine((old) => ({ text: shout.text, count: old.count + 1 }));
+  }, [shout]);
+
   return { ...line, stage };
 }
 

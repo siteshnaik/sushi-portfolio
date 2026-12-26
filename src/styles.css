@@ -11,9 +11,114 @@ body,
   margin: 0;
 }
 
+/* The look of every HTML part. The colors match src/shared/palette.ts. */
+:root {
+  --ink: #17323a;
+  --surface: #f2fbf5;
+  --mint: #d7efe4;
+  --celadon: #a9d8c2;
+  --cobalt: #2456a6;
+  --persimmon: #e8703a;
+  --marigold: #ffb52e;
+  --muted: #47616a;
+  --title: 'RocknRoll One', system-ui, sans-serif;
+}
+
 body {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6;
   font-family: 'Zen Maru Gothic', system-ui, sans-serif;
   font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 16px;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.panel {
+  color: var(--ink);
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--ink);
+  font: 700 1em/1.2 'Zen Maru Gothic', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--mint);
+}
+
+.button:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.button.primary {
+  background: var(--marigold);
+}
+
+.button.primary:hover {
+  background: #ffc75c;
+}
+
+.sheet {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: auto;
+}
+
+.sheet::backdrop {
+  background: rgb(8 38 47 / 60%);
+}
+
+.sheet-body {
+  padding: 20px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font: 400 28px/1.3 var(--title);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .stage {

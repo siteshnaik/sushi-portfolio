@@ -81,6 +81,8 @@ interface State {
   /** Projects already served, in order. */
   viewed: ProjectId[];
   name: string;
+  /** What the chef calls out right now, outside his usual lines. `count` lets him repeat himself. */
+  shout: { text: string; count: number };
   enter: () => void;
   openMenu: () => void;
   serve: (project: ProjectId) => void;
@@ -96,6 +98,7 @@ interface State {
   setPanel: (panel: Panel | null) => void;
   setSceneReady: (ready: boolean) => void;
   setName: (name: string) => void;
+  say: (text: string) => void;
 }
 
 export const useSite = create<State>()((set) => ({
@@ -110,10 +113,11 @@ export const useSite = create<State>()((set) => ({
   sceneReady: false,
   viewed: [],
   name: readName(),
+  shout: { text: '', count: 0 },
   enter: () => set({ stage: 'counter', scene: true, quick: false }),
   openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
   serve: (project) => set({ stage: 'dish', project, ingredient: null, served: false }),
-  finishServing: () => 
+  finishServing: () =>
     set((s) => {
       if (s.stage !== 'dish' || !s.project) return {};
       return { served: true, viewed: s.viewed.includes(s.project) ? s.viewed : [...s.viewed, s.project] };
@@ -139,4 +143,5 @@ export const useSite = create<State>()((set) => ({
     }
     set({ name });
   },
+  say: (text) => set((s) => ({ shout: { text, count: s.shout.count + 1 } })),
 }));
