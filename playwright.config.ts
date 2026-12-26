@@ -24,7 +24,7 @@ export default defineConfig({
   webServer: {
     // --bypass-lock: a preview for the user may be running on another port
     command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock --outDir ${app ? `dist-apps/${app}` : 'dist'}`,
-    url,
+    url: app ? `${url}/projects/${app}/index.html` : url, // an app built alone has no start page
     reuseExistingServer: false, // a server left by another run may be about to stop
   },
 });

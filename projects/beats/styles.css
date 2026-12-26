@@ -1,0 +1,420 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Colors follow src/shared/palette.ts. */
+:root {
+  --ink: #17323a;
+  --rice: #fbfaef;
+  --surface: #f2fbf5;
+  --mint: #d7efe4;
+  --cobalt: #2456a6;
+  --tamago: #ffd04a;
+  --tamago-edge: #d98e2b;
+  --salmon: #ff8a5c;
+  --nori: #1f4238;
+  --wood: #f0c98b;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--wood) repeating-linear-gradient(177deg, transparent 0 46px, rgb(122 74 53 / 12%) 46px 49px);
+  font: 500 17px/1.5 'Zen Maru Gothic', system-ui, sans-serif;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+}
+
+header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'title viz back';
+  align-items: center;
+  gap: 24px;
+}
+
+.title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title svg {
+  width: 64px;
+  flex: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transform: rotate(-4deg);
+}
+
+h1 {
+  margin: 0;
+  font: 400 30px/1.2 'RocknRoll One', system-ui, sans-serif;
+}
+
+.title p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+canvas {
+  grid-area: viz;
+  width: 100%;
+  height: 72px;
+}
+
+.back {
+  grid-area: back;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--ink);
+  font: 700 16px/1.2 'Zen Maru Gothic', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--mint);
+}
+
+.button:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.button[aria-disabled='true'],
+.button:disabled {
+  color: #47616a;
+  background: #dfe8e2;
+  box-shadow: 0 4px 0 #47616a;
+  border-color: #47616a;
+  cursor: default;
+  transform: none;
+}
+
+.primary,
+.primary:hover {
+  background: var(--tamago);
+}
+
+.play {
+  min-width: 112px;
+  font-size: 19px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 12px 14px 16px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.playbar,
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sliders {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  min-width: 300px;
+}
+
+.sliders label {
+  flex: 1;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.sliders span {
+  display: flex;
+  justify-content: space-between;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--cobalt);
+}
+
+.presets > span {
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.notice {
+  flex: 1;
+  min-width: 14em;
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.tray {
+  padding: 12px 14px;
+  color: var(--rice);
+  background: var(--nori);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 var(--ink);
+}
+
+.tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track-name {
+  width: 86px;
+  flex: none;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* a gap and a rule between drums and melody */
+.track:not(.melody) + .melody {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 2px dashed #8fb8a8;
+}
+
+.beat {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cell {
+  height: clamp(32px, 4.5vh, 44px);
+  padding: 0;
+  background: #2c5648;
+  border: 2px solid #7fa897;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+/* every other beat is shaded, so fours are easy to count */
+.beat:nth-of-type(odd) .cell {
+  background: #3a6a59;
+}
+
+.cell:hover {
+  border-color: var(--rice);
+}
+
+.cell[aria-pressed='true'],
+.beat:nth-of-type(odd) .cell[aria-pressed='true'] {
+  background: var(--tamago);
+  border-color: var(--ink);
+  box-shadow:
+    inset 0 -7px 0 var(--tamago-edge),
+    0 0 0 1.5px var(--rice);
+}
+
+.melody .beat .cell[aria-pressed='true']:not([data-now]) {
+  background: var(--salmon);
+  box-shadow:
+    inset 0 -7px 0 #c9552e,
+    0 0 0 1.5px var(--rice);
+}
+
+.cell[data-now],
+.beat:nth-of-type(odd) .cell[data-now] {
+  background: #b9e0d0;
+  border-color: #fff;
+}
+
+.cell[data-now][aria-pressed='true'],
+.beat:nth-of-type(odd) .cell[data-now][aria-pressed='true'] {
+  background: #fff3b8;
+  border-color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell[data-now][aria-pressed='true'] {
+    translate: 0 -3px;
+  }
+}
+
+@media (forced-colors: active) {
+  .tray .beat .cell[aria-pressed='true'] {
+    background: Highlight;
+  }
+
+  .tray .beat .cell[data-now] {
+    border: 4px solid Highlight;
+  }
+}
+
+.tray .cell:focus-visible {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 7px var(--cobalt);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'back' 'title' 'viz';
+    gap: 12px;
+  }
+
+  .back {
+    justify-self: start;
+  }
+}
+
+/* phones: two rows of eight steps per instrument, and Play stays on screen */
+@media (max-width: 700px) {
+  body {
+    font-size: 16px;
+  }
+
+  main {
+    padding: 10px 8px 24px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .controls {
+    display: contents;
+  }
+
+  .playbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -8px;
+    padding: 8px 8px 12px;
+    background: var(--wood);
+    border-bottom: 2.5px solid var(--ink);
+  }
+
+  .playbar .button {
+    flex: 1;
+  }
+
+  .sliders,
+  .presets {
+    padding: 10px 12px 14px;
+    background: var(--surface);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .sliders {
+    min-width: 0;
+  }
+
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .presets > span {
+    grid-column: 1 / -1;
+  }
+
+  .presets .button {
+    padding: 0 6px;
+    font-size: 15px;
+  }
+
+  .tray {
+    padding: 8px 6px 10px;
+  }
+
+  .tracks {
+    gap: 12px;
+  }
+
+  .track {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .track-name {
+    width: 100%;
+    line-height: 1.2;
+  }
+
+  .beat {
+    flex: 1 1 calc(50% - 6px);
+    gap: 3px;
+  }
+
+  canvas {
+    height: 56px;
+  }
+
+  .notice {
+    min-width: 0;
+    margin: -4px 4px;
+  }
+
+  .cell {
+    height: 44px;
+  }
+}
