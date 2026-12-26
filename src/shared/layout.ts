@@ -16,7 +16,7 @@ export const anchors = {
   wall: [-4, 1.9, -2.5], // centre of the achievements wall, facing +x
   viewedPlates: [-0.8, 1.05, -2.8], // stack of plates from projects already viewed
   bell: [0.85, 1.05, -2.75],
-  luckyCat: [-1.35, 1.05, -3.1],
+  luckyCat: [-1, 1.05, -3.19],
   belt: [-3.65, 0.85, -2.5], // skill plates, along z under the achievements
 } satisfies Record<string, Vec3>;
 

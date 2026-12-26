@@ -10,8 +10,6 @@ import { Cat } from './Cat';
 
 const [bellX, bellY, bellZ] = anchors.bell;
 const [catX, catY, catZ] = anchors.luckyCat;
-// Beside its anchor, where the restaurant's soy bottle and chopsticks stand.
-const catHome = { x: catX + 0.35, z: catZ - 0.09 };
 
 /** The conveyor of skills, the counter bell and the lucky cat. */
 export function Extras() {
@@ -40,7 +38,7 @@ export function Extras() {
         <group ref={bell} position={[MathUtils.lerp(0.36, bellX, spread), bellY, bellZ]}>
           <Bell active={atCounter} />
         </group>
-        <group ref={cat} position={[MathUtils.lerp(-0.45, catHome.x, spread), catY, catHome.z]} rotation-y={0.22}>
+        <group ref={cat} position={[MathUtils.lerp(-0.45, catX, spread), catY, catZ]} rotation-y={0.22}>
           <Cat active={atCounter} />
         </group>
       </group>
