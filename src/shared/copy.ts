@@ -7,6 +7,7 @@ export const site = {
   restaurant: 'Sushi {name}',
   tagline: 'Web projects, made fresh and served at the counter.',
   bio: '{name} is a web developer who builds fast, friendly sites and small tools that people enjoy using. This counter serves four working projects, from a task board to a beat maker. {name} likes clear code, careful testing and interfaces that explain themselves. Pull up a stool and try them all.',
+  profile: '{name} is a web developer who builds fast, friendly sites and small tools that people enjoy using. {name} likes clear code, careful testing and interfaces that explain themselves.',
   sampleNotice: 'Demo portfolio with a sample identity.',
 };
 

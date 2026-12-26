@@ -22,7 +22,7 @@ export function Cv() {
           <p className="cv-role">{identity.role}</p>
           <p className="cv-stamp">Sample</p>
         </header>
-        <p>{withName(site.bio, name)}</p>
+        <p>{withName(site.profile, name)}</p>
         <section>
           <h4>Projects</h4>
           <ul className="cv-projects">
