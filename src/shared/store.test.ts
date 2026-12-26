@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { identity } from './identity';
+import { placeOf } from './routes';
 import { cleanName, NAME_MAX, startFrom, timeFromHour, useSite } from './store';
 
 const initial = useSite.getInitialState();
@@ -36,7 +37,7 @@ it('marks a dish as served only while it is on the counter', () => {
   s.serve('beats');
   expect(useSite.getState().served).toBe(false);
   s.finishServing();
-  expect(useSite.getState().served).toBe(true);
+  expect(useSite.getState()).toMatchObject({ served: true, viewed: ['beats'] });
   s.serve('game');
   s.back();
   s.finishServing();
@@ -65,4 +66,10 @@ describe('name', () => {
 
 it('follows the clock', () => {
   expect([5, 6, 17, 18].map(timeFromHour)).toEqual(['night', 'day', 'day', 'night']);
+});
+
+it('counts a dish opened by its own link as viewed', () => {
+  useSite.setState(placeOf('#/project/game')!);
+  useSite.getState().back();
+  expect(useSite.getState().viewed).toEqual(['game']);
 });

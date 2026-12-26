@@ -118,10 +118,7 @@ export const useSite = create<State>()((set) => ({
   openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
   serve: (project) => set({ stage: 'dish', project, ingredient: null, served: false }),
   finishServing: () =>
-    set((s) => {
-      if (s.stage !== 'dish' || !s.project) return {};
-      return { served: true, viewed: s.viewed.includes(s.project) ? s.viewed : [...s.viewed, s.project] };
-    }),
+    set((s) => (s.stage === 'dish' && s.project ? { served: true } : {})),
   skip: () => set((s) => ({ skips: s.skips + 1 })),
   lift: (ingredient) => set({ ingredient }),
   lookAtWall: () => set({ stage: 'wall', project: null, ingredient: null }),
@@ -145,3 +142,10 @@ export const useSite = create<State>()((set) => ({
   },
   say: (text) => set((s) => ({ shout: { text, count: s.shout.count + 1 } })),
 }));
+
+/** Every served dish counts as viewed, also one opened by its own link. */
+const remember = ({ served, project, viewed }: State) => {
+  if (served && project && !viewed.includes(project)) useSite.setState({ viewed: [...viewed, project] });
+};
+remember(useSite.getState());
+useSite.subscribe(remember);

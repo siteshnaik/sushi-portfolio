@@ -11,8 +11,10 @@
 - Step 0 setup, Step 1 ideas (`docs/design.md`), Step 2 prototype: restaurant, street, camera, chef.
 - Shared groundwork for Step 3: routing, panels, empty slots for the new parts, a separate test queue for the project apps.
 
+- Step 3: all nine parts are built and joined. Chromium: 136 of 136 browser tests, 129 of 129 unit tests, type check clean.
+
 ## In progress
-- Step 3, the nine parts described in `docs/cloud-build.md`.
+- Step 4: five testers, then at most two rounds of fixes.
 
 ## Choices made while the owner was away
 - Chromium stands in for Firefox in the cloud (see above).
