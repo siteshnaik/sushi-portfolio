@@ -1,0 +1,161 @@
+/* A slim strip along the bottom, beside the round buttons of scene/extras. */
+.wall-panel {
+  position: fixed;
+  z-index: 2;
+  left: 64px;
+  right: 0;
+  bottom: 4px;
+}
+
+/* those buttons show their words from this width */
+@media (min-width: 1101px) {
+  .wall-panel {
+    left: 200px;
+  }
+}
+
+.wall-notice {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 4px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.wall-list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px 10px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.wall-list li {
+  flex: none;
+}
+
+.wall-list button {
+  min-height: 44px;
+  padding: 6px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--ink);
+  font: 700 15px/1.25 'Zen Maru Gothic', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wall-list button:hover,
+.wall-list button:focus-visible {
+  background: #ffc75c;
+}
+
+.wall-list button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.wall-list button[data-own] {
+  color: #fff;
+  background: var(--cobalt);
+}
+
+.wall-list button[data-own]:hover,
+.wall-list button[data-own]:focus-visible {
+  background: #1b4180;
+}
+
+/* Wide screens: a column in the free space left of the frames. */
+@media (min-width: 1200px) and (min-aspect-ratio: 8/5) {
+  .wall-panel {
+    left: 4px;
+    right: auto;
+    top: 84px;
+    bottom: auto;
+    width: 196px; /* 8px each side for the focus ring */
+    max-height: calc(100dvh - 160px);
+    overflow-y: auto;
+  }
+
+  .wall-notice {
+    max-width: none;
+    margin: 0 8px;
+    text-align: left;
+  }
+
+  .wall-list {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    overflow: visible;
+  }
+
+  .wall-list button {
+    width: 100%;
+    padding: 2px 12px;
+    font-size: 14px;
+  }
+}
+
+.wall-detail {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.wall-detail p {
+  margin: 0 0 6px;
+}
+
+.wall-picture {
+  justify-self: center;
+  max-width: 100%;
+  max-height: 44dvh;
+  border: 10px solid;
+  border-radius: 6px;
+  outline: 2.5px solid var(--ink);
+}
+
+.wall-picture[data-look='round'] {
+  border-radius: 50%;
+}
+
+.wall-picture[data-look='paper'] {
+  max-height: 28dvh;
+  border-width: 0;
+}
+
+.wall-detail .wall-sample {
+  width: fit-content;
+  padding: 0 12px;
+  color: #a33f12;
+  border: 2px solid currentcolor;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.wall-detail dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.wall-detail dt {
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+.wall-detail dd {
+  margin: 0;
+}
