@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { withName } from '@/shared/copy';
+import { buildFacts, withName } from '@/shared/copy';
 import { identity } from '@/shared/identity';
 import { Sheet } from '@/shared/Sheet';
 import { useSite } from '@/shared/store';
-import { buildFacts, type Frame, frames, pictureSize } from './frames';
+import { type Frame, frames, pictureSize } from './frames';
 import { loadFonts, paintPicture } from './paint';
 import { useWall } from './state';
 import './wall.css';

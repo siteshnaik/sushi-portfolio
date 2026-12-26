@@ -1,8 +1,8 @@
-import { site, ticket, withName } from '../../shared/copy';
-import { identity } from '../../shared/identity';
-import { prefersReducedMotion } from '../../shared/motion';
-import { type IngredientId, ingredientMeaning, type Project, projects } from '../../shared/projects';
-import { useSite } from '../../shared/store';
+import { buildFacts, site, ticket, withName } from '@/shared/copy';
+import { identity } from '@/shared/identity';
+import { prefersReducedMotion } from '@/shared/motion';
+import { type IngredientId, ingredientMeaning, type Project, projects } from '@/shared/projects';
+import { useSite } from '@/shared/store';
 import { DishDrawing } from './DishDrawing';
 import './quick.css';
 
@@ -180,6 +180,18 @@ export function QuickMenu() {
               ))}
             </ul>
           </div>
+        </section>
+
+        <section aria-labelledby="quick-built">
+          <h2 id="quick-built">How this shop was built</h2>
+          <dl className="quick-built">
+            {buildFacts.map(({ term, text }) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className="quick-leave" aria-labelledby="quick-leave">

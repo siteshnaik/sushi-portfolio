@@ -63,3 +63,13 @@ export const ticket = {
   missing: 'Please fill in this line of the ticket.',
   badEmail: "That email doesn't look complete. Please check it.",
 };
+
+/** Facts about this site. Keep them true: check the repository before changing one. */
+export const buildFacts = [
+  { term: 'Who made it', text: 'It was built with Claude Code, an AI coding tool, directed by the site’s owner.' },
+  { term: 'The page', text: 'TypeScript and React, developed and built with Vite.' },
+  { term: 'The 3D shop', text: 'Three.js, used through React Three Fiber. Every model is made in code. There are no downloaded models or textures.' },
+  { term: 'Movement', text: 'GSAP runs the one-off moves, such as the camera flying through the door.' },
+  { term: 'Shared state', text: 'zustand holds the current view, so the 3D shop and the buttons always agree.' },
+  { term: 'Hosting', text: 'It is a static site with no backend. Every project app is its own separate page.' },
+];
