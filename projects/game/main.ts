@@ -252,9 +252,9 @@ function tick(now: number) {
   frame = 0;
   const seconds = Math.min(0.25, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
+  watchSpeed(seconds); // before drawing, because resizing clears the canvas
   if (state === 'start') demo(seconds);
   else run(seconds);
-  watchSpeed(seconds);
   wakeNext();
 }
 
