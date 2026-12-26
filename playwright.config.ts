@@ -1,15 +1,20 @@
 import { defineConfig } from '@playwright/test';
 
-// Tests the built site, so run `npm run build` first.
+// Tests the built site. Run through `npm run check`, which builds first and picks a free port.
+const port = process.env.CHECK_PORT ?? '4173';
+const url = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: './e2e',
-  timeout: 45_000,
+  timeout: 60_000,
+  expect: { timeout: 20_000 }, // CPU-drawn WebGL can take over 5 s to show its first frame
+  fullyParallel: true, // also split tests within one file
   workers: 2, // software WebGL is CPU-heavy; more workers makes timings unreliable
   reporter: 'list',
-  use: { browserName: 'firefox', baseURL: 'http://localhost:4173', viewport: { width: 1280, height: 720 } },
+  use: { browserName: 'firefox', baseURL: url, viewport: { width: 1280, height: 720 } },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: true,
+    command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort`,
+    url,
+    reuseExistingServer: false, // a server left by another run may be about to stop
   },
 });

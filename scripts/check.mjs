@@ -2,6 +2,7 @@
 // build and one browser run at a time.  Usage: npm run check -- e2e/chef.spec.ts
 import { spawnSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const lock = 'node_modules/.check-lock';
@@ -14,6 +15,15 @@ const isRunning = (pid) => {
     return false;
   }
 };
+
+const freePort = () =>
+  new Promise((resolve, reject) => {
+    const server = createServer().once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
 
 const giveUpAt = Date.now() + 8 * 60_000;
 for (;;) {
@@ -42,6 +52,7 @@ const run = (script, args = []) =>
 let status = 1;
 try {
   status = run('node_modules/vite/bin/vite.js', ['build', '--logLevel', 'warn']);
+  process.env.CHECK_PORT = String(await freePort());
   if (status === 0) status = run('node_modules/@playwright/test/cli.js', ['test', ...process.argv.slice(2)]);
 } finally {
   rmSync(lock, { force: true });

@@ -13,6 +13,7 @@ export default function Scene() {
   return (
     <Canvas
       flat
+      onPointerMissed={() => useSite.getState().skip()}
       dpr={quality === 'high' ? [1, 1.5] : 1}
       camera={{ position: cameraShots.street.position, fov: 45, near: 0.1, far: 60 }}
     >
