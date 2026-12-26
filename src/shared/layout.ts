@@ -20,6 +20,6 @@ export const cameraShots: Record<Stage, { position: Vec3; target: Vec3 }> = {
   street: { position: [0, 3, 11], target: [0, 2, 0] },
   counter: { position: [0, 1.85, -0.7], target: [0, 1.4, -4] },
   menu: { position: [0, 1.8, -1.3], target: [0, 1.45, -4] },
-  dish: { position: [0, 1.85, -1.9], target: [0, 1.08, -2.85] },
+  dish: { position: [0, 1.9, -1.6], target: [0, 1.2, -2.85] },
   wall: { position: [-0.9, 1.9, -2.5], target: [-4, 1.9, -2.5] },
 };
