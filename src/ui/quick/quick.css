@@ -1,0 +1,558 @@
+.quick {
+  --page: #d7efe4;
+  --cloth: #2456a6;
+  --wave: #4f80ca;
+  --wood: #e0a866;
+  --field-tasks: #a9d8c2;
+  --field-game: #ffcf70;
+  --field-weather: #93d0e2;
+  --field-beats: #f5a985;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--page);
+  text-wrap: pretty;
+}
+
+body:has(.quick) {
+  background: #d7efe4;
+}
+
+/* Screen only, so a page printed at night still has dark text on white paper. */
+@media screen {
+  .quick[data-time='night'] {
+    --page: #0b2c36;
+    --surface: #123d47;
+    --mint: #1d525c;
+    --ink: #e9f6ef;
+    --muted: #b3d0ca;
+    --cloth: #1f4a8c;
+    --wave: #3f6cab;
+    --field-tasks: #2f6b62;
+    --field-game: #8a5c1f;
+    --field-weather: #24627a;
+    --field-beats: #8f4529;
+    color-scheme: dark;
+  }
+
+  body:has(.quick[data-time='night']) {
+    background: #0b2c36;
+  }
+
+  .quick[data-time='night'] .button {
+    box-shadow: 0 4px 0 #051b22;
+  }
+
+  .quick[data-time='night'] .button:active {
+    box-shadow: none;
+  }
+
+  .quick[data-time='night'] :focus-visible {
+    outline-color: #ffc247;
+    box-shadow: 0 0 0 3px #051b22;
+  }
+}
+
+.quick :is(h1, h2, h3, p, ul, ol, dl, dd) {
+  margin: 0;
+}
+
+.quick :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.quick .button.primary {
+  color: #17323a;
+}
+
+.quick .button {
+  text-align: center;
+}
+
+/* The rail that carries the cloth, always in reach */
+.quick-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0px, 1.5vw, 16px);
+  padding: 6px 8px;
+  background: var(--wood);
+  border-bottom: 2.5px solid #17323a;
+}
+
+.quick-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 clamp(8px, 1.5vw, 16px);
+  color: #17323a;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-bar button:hover {
+  background: #f6d3a0;
+}
+
+.quick .quick-bar :focus-visible {
+  outline-color: #17323a;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.quick-cloth {
+  position: relative;
+  padding: clamp(28px, 5vw, 60px) 20px 12px;
+  color: #fff;
+  background: var(--cloth);
+  text-align: center;
+}
+
+.quick-cloth h1 {
+  max-width: 820px;
+  margin: 0 auto;
+  font: 400 clamp(38px, 8vw, 92px) / 1.1 var(--title);
+  overflow-wrap: anywhere;
+}
+
+.quick-cloth p {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Two lanterns on the rail, where there is room beside a long name */
+.quick-lantern {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 540px);
+  width: 104px;
+}
+
+.quick-lantern + .quick-lantern {
+  right: calc(50% - 540px);
+  left: auto;
+}
+
+@media (max-width: 1140px) {
+  .quick-lantern {
+    display: none;
+  }
+}
+
+.quick-flaps {
+  display: flex;
+  gap: 5px;
+}
+
+.quick-flaps i {
+  flex: 1;
+  height: clamp(34px, 5vw, 64px);
+  /* overlapping waves, dyed one shade lighter */
+  background:
+    radial-gradient(circle at 50% 100%, var(--cloth) 5px, var(--wave) 6px 8px, var(--cloth) 9px 13px, var(--wave) 14px 16px, #0000 17px) 0 100% / 34px 17px,
+    var(--cloth);
+  border-radius: 0 0 8px 8px;
+}
+
+.quick-flaps i:nth-child(even) {
+  height: clamp(38px, 5.5vw, 71px);
+}
+
+.quick-page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+}
+
+.quick-page > section {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+
+.quick h2 {
+  font: 400 clamp(28px, 4vw, 40px) / 1.25 var(--title);
+}
+
+.quick h2 + p {
+  margin-top: 8px;
+}
+
+.quick :is(h2, h3) {
+  scroll-margin-top: 84px;
+}
+
+.quick .quick-intro {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  margin-top: clamp(28px, 4vw, 48px);
+  overflow-wrap: anywhere;
+}
+
+.quick-tagline {
+  font: 400 clamp(22px, 2.6vw, 30px) / 1.35 var(--title);
+}
+
+.quick-tagline + p {
+  margin-top: 12px;
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.quick .quick-small {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* The chalkboard on the counter */
+.quick-board {
+  padding: 18px 22px 12px;
+  color: #f2fbf5;
+  background: #1f4238;
+  border: 8px solid #7a4a35;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2.5px #17323a;
+  rotate: 1.5deg;
+}
+
+.quick-board-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  font: 400 26px/1.3 var(--title);
+}
+
+.quick-board-title span {
+  color: #ffd583;
+  font-size: 18px;
+}
+
+.quick-board button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-top: 2px dashed #6d9486;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quick-board button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.quick .quick-board :focus-visible {
+  outline-color: #ffc247;
+  box-shadow: none;
+}
+
+/* Wooden plaques on pegs, as sushi bars hang the day's fish */
+.quick-skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 12px;
+  margin-top: 16px;
+  padding-top: 9px;
+}
+
+.quick-skills li {
+  position: relative;
+  padding: 16px 16px 10px;
+  color: #17323a;
+  background: var(--wood);
+  border: 2.5px solid #17323a;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.quick-skills li::before {
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: #17323a;
+  border-radius: 50%;
+  content: '';
+}
+
+.quick-dish {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  margin-top: 28px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.quick-dish + .quick-dish {
+  margin-top: 48px;
+}
+
+.quick-plate {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.quick-plate.tasks { background: var(--field-tasks); }
+.quick-plate.game { background: var(--field-game); }
+.quick-plate.weather { background: var(--field-weather); }
+.quick-plate.beats { background: var(--field-beats); }
+
+.quick-plate svg {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+}
+
+.quick-pin path {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.quick-pin .halo {
+  stroke: var(--surface);
+  stroke-width: 7;
+}
+
+.quick-pin circle {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+
+.quick-pin text {
+  fill: var(--surface);
+  font-size: 23px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.quick-order {
+  align-self: center;
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.quick-order h3 {
+  font: 400 clamp(26px, 3vw, 34px) / 1.25 var(--title);
+}
+
+.quick-dish-name {
+  color: var(--muted);
+  font: 400 20px/1.4 var(--title);
+}
+
+.quick .quick-summary {
+  margin-top: 12px;
+}
+
+.quick-order dl {
+  margin: 14px 0 22px;
+}
+
+.quick-order dt {
+  font-weight: 700;
+}
+
+.quick-order dd + dt {
+  margin-top: 8px;
+}
+
+.quick-parts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  padding: 24px clamp(20px, 3vw, 32px) 28px !important;
+  border-top: 2.5px solid var(--ink);
+}
+
+.quick-parts li {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.quick-number {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  color: var(--surface);
+  background: var(--ink);
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.quick-meaning {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.quick .quick-tool {
+  margin-bottom: 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.quick-wall {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  margin-top: 24px;
+}
+
+.quick-degree {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: clamp(28px, 4vw, 52px) 24px;
+  background: var(--surface);
+  border: 14px solid var(--wood);
+  outline: 2.5px solid #17323a;
+  box-shadow: inset 0 0 0 2.5px #17323a, inset 0 0 0 10px var(--surface), inset 0 0 0 11.5px var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+  rotate: -1.5deg;
+}
+
+.quick-degree h3 {
+  font: 400 clamp(22px, 2.6vw, 28px) / 1.35 var(--title);
+}
+
+.quick-sample {
+  padding: 0 10px;
+  color: #17323a;
+  background: #ffc247;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.quick-wall li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 2.5px solid var(--ink);
+}
+
+.quick-wall li:last-child {
+  border-bottom: 0;
+}
+
+.quick-wall li h3 {
+  font: 400 19px/1.35 var(--title);
+}
+
+.quick-wall li p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.quick-leave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding: clamp(22px, 4vw, 40px);
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+}
+
+.quick-leave > div:first-child {
+  flex: 1 1 50%;
+}
+
+.quick-leave .quick-actions {
+  flex: 1 1 40%;
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .quick-parts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .quick-page {
+    padding: 0 16px 48px;
+  }
+
+  .quick .quick-intro,
+  .quick-dish,
+  .quick-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quick-plate {
+    padding: 8px;
+  }
+
+  .quick-leave {
+    display: block;
+  }
+
+  .quick-leave .quick-actions {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .quick-time span {
+    display: none;
+  }
+
+  .quick-parts {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-parts li {
+    position: relative;
+    padding-left: 42px;
+  }
+
+  .quick-number {
+    position: absolute;
+    top: 2px;
+    left: 0;
+  }
+
+  .quick-actions .button {
+    flex: 1 1 auto;
+  }
+}
