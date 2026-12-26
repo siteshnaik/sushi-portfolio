@@ -66,7 +66,7 @@ export const projects: Project[] = [
     ingredients: {
       rice: { label: 'TypeScript', note: 'Types describe the weather data, so the code knows what to expect from each response.' },
       fish: { label: 'Open-Meteo API', note: 'It provides live weather data without a key.' },
-      nori: { label: 'localStorage', note: 'It remembers your last city. The weather itself is fetched fresh.' },
+      nori: { label: 'localStorage', note: 'It remembers your last city and units. The weather itself is fetched fresh.' },
       soy: { label: 'Vite, Playwright', note: 'Vite for development and builds. Playwright checks search and error messages in a real browser.' },
       wasabi: { label: 'Slow or failed requests', note: "The dashboard ignores outdated replies and says clearly when data can't be loaded." },
     },

@@ -55,7 +55,8 @@ const run = (script, args = []) =>
 
 let status = 1;
 try {
-  status = run('node_modules/vite/bin/vite.js', ['build', '--logLevel', 'warn']);
+  // --bypass-lock: the two queues may build at once, each into its own folder
+  status = run('node_modules/vite/bin/vite.js', ['build', '--logLevel', 'warn', '--bypass-lock']);
   process.env.CHECK_PORT = String(await freePort());
   if (status === 0) status = run('node_modules/@playwright/test/cli.js', ['test', ...args]);
 } finally {
