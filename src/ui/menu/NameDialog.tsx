@@ -4,7 +4,12 @@ import { identity } from '@/shared/identity';
 import { Sheet } from '@/shared/Sheet';
 import { cleanName, NAME_MAX, useSite } from '@/shared/store';
 
+/** Shown while `panel` is 'name', over the 3D and the Quick Menu. */
 export function NameDialog() {
+  return useSite((s) => s.panel) === 'name' ? <Dialog /> : null;
+}
+
+function Dialog() {
   const name = useSite((s) => s.name);
   const { setName, setPanel } = useSite.getState();
   const [draft, setDraft] = useState(name);

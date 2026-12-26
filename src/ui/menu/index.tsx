@@ -6,9 +6,10 @@ import { Backdrop } from './Backdrop';
 import { Bar } from './Bar';
 import { Landing } from './Landing';
 import { MenuPanel } from './MenuPanel';
-import { NameDialog } from './NameDialog';
 import { ProjectCard } from './ProjectCard';
 import './menu.css';
+
+export { NameDialog } from './NameDialog';
 
 /** The view the visitor saw last. It outlives this component, which leaves while the Quick Menu shows. */
 let shown: string | null = null;
@@ -30,7 +31,6 @@ export function Interface() {
   const stage = useSite((s) => s.stage);
   const project = useSite((s) => projects.find((p) => p.id === s.project));
   const name = useSite((s) => s.name);
-  const panel = useSite((s) => s.panel);
   const loading = useSite((s) => s.scene && !s.sceneReady);
   const { openMenu, lookAtWall } = useSite.getState();
   useViewFocus(project ? project.id : stage);
@@ -78,7 +78,6 @@ export function Interface() {
           </span>
         )}
       </p>
-      {panel === 'name' && <NameDialog />}
     </>
   );
 }

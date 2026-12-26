@@ -8,9 +8,15 @@ import { type Stage, useSite } from '@/shared/store';
 
 const { damp, lerp, smoothstep } = MathUtils;
 
-/** `zoom` is the tangent of half the vertical field of view. */
-const pose = () => ({ position: new Vector3(), target: new Vector3(), zoom: 0 });
+/**
+ * `zoom` is the tangent of half the vertical field of view. `left` and `up` slide the
+ * picture by that share of the screen.
+ */
+const pose = () => ({ position: new Vector3(), target: new Vector3(), zoom: 0, left: 0, up: 0 });
 type Pose = ReturnType<typeof pose>;
+
+/** From this width the project card stands beside the dish, see ui/menu/menu.css. */
+const CARD_BESIDE = 700;
 
 const baseZoom = Math.tan(MathUtils.degToRad(45 / 2));
 
@@ -26,11 +32,14 @@ const framing: Record<Stage, { across: number; widest: number; stepBack: number;
   wall: { across: 0.55, widest: 0.75, stepBack: 1.5, parallax: 0 },
 };
 
-function frame(stage: Stage, aspect: number, out: Pose) {
+function frame(stage: Stage, aspect: number, wide: boolean, out: Pose) {
   const { across, widest, stepBack } = framing[stage];
   const shot = cameraShots[stage];
   const needed = Math.max(baseZoom, across / aspect);
   out.zoom = Math.min(needed, widest);
+  // The project card covers the right side, or the lower half on phones.
+  out.left = stage === 'dish' && wide ? 0.15 : 0;
+  out.up = stage === 'dish' && !wide ? 0.07 : 0;
   out.target.fromArray(shot.target);
   out.position
     .fromArray(shot.position)
@@ -65,6 +74,8 @@ export function CameraRig() {
     rig.from.position.copy(rig.now.position);
     rig.from.target.copy(rig.now.target);
     rig.from.zoom = rig.now.zoom;
+    rig.from.left = rig.now.left;
+    rig.from.up = rig.now.up;
     rig.progress = 0;
     const throughFacade = rig.now.position.z > room.facadeZ !== cameraShots[stage].position[2] > room.facadeZ;
     flight.current = gsap.to(rig, {
@@ -90,10 +101,12 @@ export function CameraRig() {
   useFrame(({ size }, dt) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const { from, to, now, progress } = rig;
-    frame(rig.stage, size.width / size.height, to);
+    frame(rig.stage, size.width / size.height, size.width >= CARD_BESIDE, to);
     now.position.lerpVectors(from.position, to.position, progress);
     now.target.lerpVectors(from.target, to.target, progress);
     now.zoom = lerp(from.zoom, to.zoom, progress);
+    now.left = lerp(from.left, to.left, progress);
+    now.up = lerp(from.up, to.up, progress);
 
     const still = prefersReducedMotion();
     const reach = still ? 0 : framing[rig.stage].parallax;
@@ -107,9 +120,13 @@ export function CameraRig() {
     camera.lookAt(now.target);
 
     const fov = MathUtils.radToDeg(Math.atan(now.zoom)) * 2;
-    if (Math.abs(camera.fov - fov) > 0.001) {
+    const { width, height } = size;
+    const x = now.left * width;
+    const y = now.up * height;
+    const { view } = camera;
+    if (Math.abs(camera.fov - fov) > 0.001 || view?.offsetX !== x || view.offsetY !== y || view.width !== width || view.height !== height) {
       camera.fov = fov;
-      camera.updateProjectionMatrix();
+      camera.setViewOffset(width, height, x, y, width, height);
     }
   });
 

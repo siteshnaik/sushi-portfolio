@@ -69,11 +69,16 @@ const places: Record<Stage, Vec3> = {
   wall: [anchors.wall[0], 0.78, anchors.wall[2]],
 };
 
+/** Phones: below the frames and the belt, and above his cap instead of beside his face. */
+const narrowPlaces: Partial<Record<Stage, Vec3>> = {
+  dish: [0, 1.62, -3.5],
+  wall: [anchors.wall[0], 0.2, anchors.wall[2]],
+};
+
 export function Bubble() {
   const { text, count, stage } = useLine();
   const name = useSite((s) => s.name);
-  // Phones step back from the wall, so there the bubble goes below the frames and the belt.
-  const low = useThree((s) => stage === 'wall' && s.size.width < WIDE);
+  const narrow = useThree((s) => s.size.width < WIDE);
   const [open, setOpen] = useState(false);
   const left = useRef(0);
   const box = useRef<HTMLDivElement>(null);
@@ -108,7 +113,7 @@ export function Bubble() {
   }, []);
 
   return (
-    <Html portal={portal} position={low ? [anchors.wall[0], 0.2, anchors.wall[2]] : places[stage]} calculatePosition={place} zIndexRange={[1, 0]} pointerEvents="none" style={{ pointerEvents: 'none' }}>
+    <Html portal={portal} position={(narrow && narrowPlaces[stage]) || places[stage]} calculatePosition={place} zIndexRange={[1, 0]} pointerEvents="none" style={{ pointerEvents: 'none' }}>
       <div ref={box} className="chef-bubble" data-open={open} data-stage={stage} aria-live="polite">
         {withName(text, name)}
       </div>

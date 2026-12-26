@@ -129,6 +129,7 @@ export function QuickMenu() {
             <div className="quick-actions">
               <button type="button" className="button primary" onClick={() => setPanel('cv')}>Read the CV</button>
               <See3d />
+              <button type="button" className="button" onClick={() => setPanel('name')}>Change the name</button>
             </div>
             <p className="quick-small">{site.sampleNotice}</p>
           </div>

@@ -3,7 +3,7 @@ import { ExtrasPanel } from './scene/extras/Panel';
 import { WallPanel } from './scene/wall/Panel';
 import { startRouting } from './shared/routes';
 import { useSite } from './shared/store';
-import { Interface } from './ui/menu';
+import { Interface, NameDialog } from './ui/menu';
 import { Cv, QuickMenu } from './ui/quick';
 
 const Scene = lazy(() => import('./scene/Scene'));
@@ -55,6 +55,7 @@ export function App() {
       )}
       <ExtrasPanel />
       <Cv />
+      <NameDialog />
     </main>
   );
 }

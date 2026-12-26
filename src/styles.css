@@ -125,19 +125,3 @@ body {
   position: fixed;
   inset: 0;
 }
-
-.skeleton-controls {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  right: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.skeleton-controls button {
-  min-height: 44px;
-  padding: 0 1rem;
-  font: inherit;
-}

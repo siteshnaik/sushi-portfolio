@@ -13,7 +13,7 @@ export function addressOf({ stage, project, panel, quick }: Place) {
   return stage === 'street' ? '#/' : `#/${stage}`;
 }
 
-/** The view for an address, or null if there is none. */
+/** The view for an address, or null if there is none. It never loads the 3D: on phones that is the visitor's choice. */
 export function placeOf(hash: string) {
   const [first = '', id] = hash.replace(/^#?\/?/, '').split('/');
   const closed = { panel: null, quick: false, ingredient: null };
@@ -21,11 +21,11 @@ export function placeOf(hash: string) {
   if (first === 'quick') return { ...closed, quick: true };
   if (first === 'project') {
     const project = projects.find((p) => p.id === id)?.id;
-    return project ? { ...closed, stage: 'dish' as const, project, served: true, scene: true } : null;
+    return project ? { ...closed, stage: 'dish' as const, project, served: true } : null;
   }
   if (!Object.hasOwn(stages, first)) return null;
   const stage = stages[first];
-  return { ...closed, stage, project: null, ...(stage !== 'street' && { scene: true }) };
+  return { ...closed, stage, project: null };
 }
 
 /** Keeps the address bar and the store in step, so links and the Back button work. */
