@@ -13,7 +13,8 @@ export default defineConfig({
   reporter: 'list',
   use: { browserName: 'firefox', baseURL: url, viewport: { width: 1280, height: 720 } },
   webServer: {
-    command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort`,
+    // --bypass-lock: a preview for the user may be running on another port
+    command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`,
     url,
     reuseExistingServer: false, // a server left by another run may be about to stop
   },

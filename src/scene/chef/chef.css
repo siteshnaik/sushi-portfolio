@@ -64,3 +64,8 @@
     transition: none;
   }
 }
+
+/* While he is busy there is no line, so there must be no bubble fading out. */
+.chef-bubble:empty {
+  visibility: hidden;
+}
