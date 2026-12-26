@@ -1,0 +1,108 @@
+import { create } from 'zustand';
+import { identity } from './identity';
+import { type IngredientId, type ProjectId, projects } from './projects';
+
+export type Stage = 'street' | 'counter' | 'menu' | 'dish' | 'wall';
+export type TimeOfDay = 'day' | 'night';
+export type Quality = 'high' | 'low';
+
+export const NAME_MAX = 24;
+const NAME_KEY = 'sushi.name';
+
+export const timeFromHour = (hour: number): TimeOfDay => (hour >= 6 && hour < 18 ? 'day' : 'night');
+
+export const cleanName = (raw: string) =>
+  Array.from(raw.replace(/\s+/g, ' ').trim()).slice(0, NAME_MAX).join('').trim() || identity.name;
+
+function readName() {
+  try {
+    return cleanName(localStorage.getItem(NAME_KEY) ?? '');
+  } catch {
+    return identity.name; // storage blocked
+  }
+}
+
+const previous: Record<Stage, Stage> = {
+  street: 'street',
+  counter: 'street',
+  menu: 'counter',
+  dish: 'menu',
+  wall: 'counter',
+};
+
+/** Opens a view directly, for tests: ?stage=dish&project=game&time=night */
+export function startFrom(search: string) {
+  const query = new URLSearchParams(search);
+  const time = query.get('time');
+  const project = projects.find((p) => p.id === query.get('project'))?.id ?? null;
+  const asked = query.get('stage') ?? '';
+  const known = Object.hasOwn(previous, asked) && (asked !== 'dish' || project);
+  const stage: Stage = known ? (asked as Stage) : 'street';
+  return {
+    stage,
+    project: stage === 'dish' ? project : null,
+    served: stage === 'dish',
+    time: time === 'day' || time === 'night' ? time : timeFromHour(new Date().getHours()),
+  };
+}
+
+interface State {
+  stage: Stage;
+  project: ProjectId | null;
+  ingredient: IngredientId | null;
+  /** False while the chef prepares an order, true once the plate is out. */
+  served: boolean;
+  /** Goes up on every skip request. Running animations jump to their end when it changes. */
+  skips: number;
+  time: TimeOfDay;
+  quality: Quality;
+  sound: boolean;
+  quick: boolean;
+  name: string;
+  enter: () => void;
+  openMenu: () => void;
+  serve: (project: ProjectId) => void;
+  finishServing: () => void;
+  skip: () => void;
+  lift: (ingredient: IngredientId | null) => void;
+  lookAtWall: () => void;
+  back: () => void;
+  toggleTime: () => void;
+  setQuality: (quality: Quality) => void;
+  toggleSound: () => void;
+  setQuick: (quick: boolean) => void;
+  setName: (name: string) => void;
+}
+
+export const useSite = create<State>()((set) => ({
+  ...startFrom(location.search),
+  ingredient: null,
+  skips: 0,
+  quality: 'high',
+  sound: false,
+  quick: false,
+  name: readName(),
+  enter: () => set({ stage: 'counter' }),
+  openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
+  serve: (project) => set({ stage: 'dish', project, ingredient: null, served: false }),
+  finishServing: () => set((s) => (s.stage === 'dish' ? { served: true } : {})),
+  skip: () => set((s) => ({ skips: s.skips + 1 })),
+  lift: (ingredient) => set({ ingredient }),
+  lookAtWall: () => set({ stage: 'wall', project: null, ingredient: null }),
+  // Back closes a lifted ingredient first, then steps out one stage.
+  back: () =>
+    set((s) => (s.ingredient ? { ingredient: null } : { stage: previous[s.stage], project: null })),
+  toggleTime: () => set((s) => ({ time: s.time === 'day' ? 'night' : 'day' })),
+  setQuality: (quality) => set({ quality }),
+  toggleSound: () => set((s) => ({ sound: !s.sound })),
+  setQuick: (quick) => set({ quick }),
+  setName: (raw) => {
+    const name = cleanName(raw);
+    try {
+      localStorage.setItem(NAME_KEY, name);
+    } catch {
+      // storage blocked: the name still applies for this visit
+    }
+    set({ name });
+  },
+}));
