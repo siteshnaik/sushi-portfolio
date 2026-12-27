@@ -82,7 +82,9 @@ test('a full game by keyboard: play, lose, keep the best score, play again', asy
   expect(Number(score)).toBeGreaterThan(0);
   await page.screenshot({ path: 'screenshots/game-over.png' });
 
-  await expect(page.getByRole('button', { name: 'Play again' })).toBeFocused();
+  const again = page.getByRole('button', { name: 'Play again' });
+  await expect(again).toBeFocused();
+  await expect(again).toHaveAccessibleDescription(new RegExp(`^Score ${score} .+ served\\. Longest roll: \\d+\\.$`));
   await page.keyboard.press('Enter');
   await state(page, 'playing');
   await expect(page.locator('#score')).toHaveText('0');
@@ -90,6 +92,28 @@ test('a full game by keyboard: play, lose, keep the best score, play again', asy
 
   await page.reload();
   await expect(page.locator('#start [data-best]')).toHaveText(score);
+});
+
+test('pausing saves the best score, and the end still calls it new', async ({ page }) => {
+  await page.goto(SHORT);
+  await play(page);
+  const score = page.locator('#score');
+  await expect(score).not.toHaveText('0');
+  await page.keyboard.press('p');
+  await state(page, 'paused');
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await state(page, 'over');
+  await expect(page.getByText('New best score!')).toBeVisible();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await play(page);
+  await expect(score).not.toHaveText('0');
+  await page.keyboard.press('p');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await state(page, 'playing');
+  await page.reload();
+  await expect(page.locator('#start [data-best]')).not.toHaveText('0');
 });
 
 test('arrow keys steer', async ({ page }) => {
@@ -153,6 +177,48 @@ for (const [width, height] of [[360, 640], [740, 360]]) {
     await expect(page.getByRole('button', { name: 'Pause' })).toBeInViewport({ ratio: 1 });
   });
 }
+
+for (const [width, height] of [[844, 390], [667, 331]]) {
+  test(`Play and the controls show without scrolling at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.rules')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.keys')).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: `screenshots/game-start-${width}.png` });
+  });
+}
+
+test('the title comes to rest by itself, and resizing never leaves it empty', async ({ page }) => {
+  const count = await countDraws(page);
+  await page.goto(url);
+  await expect.poll(async () => (await count()).frames).toBeGreaterThan(3);
+  await expect
+    .poll(async () => {
+      const { frames } = await count();
+      await page.evaluate(async () => {
+        for (let i = 0; i < 20; i++) await new Promise(requestAnimationFrame);
+      });
+      return (await count()).frames - frames;
+    })
+    .toBe(0);
+
+  // Looks at the canvas right after the game handled the resize, before the browser paints.
+  const alpha = await page.evaluate(() => {
+    const seen = new Promise<number>((done) => {
+      window.addEventListener('resize', () => {
+        const copy = document.createElement('canvas').getContext('2d')!;
+        copy.drawImage(document.querySelector<HTMLCanvasElement>('#view')!, 0, 0);
+        done(copy.getImageData(5, 5, 1, 1).data[3]);
+      });
+    });
+    window.dispatchEvent(new Event('resize'));
+    return seen;
+  });
+  expect(alpha).toBe(255);
+  await expectNoFrames(page, count);
+});
 
 test('pausing stops drawing, and P, Esc and the buttons lead back', async ({ page }) => {
   const count = await countDraws(page);

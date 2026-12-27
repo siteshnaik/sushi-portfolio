@@ -1,6 +1,4 @@
-import '@fontsource/rocknroll-one/400.css';
-import '@fontsource/zen-maru-gothic/500.css';
-import '@fontsource/zen-maru-gothic/700.css';
+import '@/shared/fonts.css';
 import './style.css';
 import { prefersReducedMotion } from '@/shared/motion';
 import { autopilot } from './autopilot';
@@ -16,11 +14,16 @@ const canvas = find<HTMLCanvasElement>('view');
 const screens = { start: find('start'), paused: find('paused'), over: find('over'), broken: find('broken') };
 const firstButton = { start: 'play', paused: 'resume', over: 'again', broken: 'reload' } as const;
 
+/** A belt that looks good behind the title, also where the demo comes to rest. */
+const TITLE_SEED = 54;
+
 let state: State = 'start';
-let game = createGame(Date.now());
+let game = createGame(TITLE_SEED);
 let clock = new Clock();
 let view: View | null = null;
 let best = loadBest();
+/** The best score when this game began. Pausing saves the new one early. */
+let toBeat = best;
 let served = 0;
 let longest = 0;
 let plateHint = false;
@@ -31,6 +34,8 @@ let easeIn = 0;
 /** Seconds the last moments stay on screen before the result covers them. */
 let ending = 0;
 let slowFor = 0;
+/** Seconds until the title's demo comes to rest. Motion nobody asked for has to end within 5 s. */
+let demoLeft = 4;
 
 // Steering
 
@@ -182,6 +187,7 @@ function play() {
   const seed = Number(new URLSearchParams(location.search).get('seed')) || Date.now();
   game = createGame(seed);
   served = longest = slowFor = 0;
+  toBeat = best;
   plateHint = false;
   clock = new Clock();
   view?.reset();
@@ -198,18 +204,21 @@ function resume() {
   wake();
 }
 
+function keepBest() {
+  if (game.score <= best) return;
+  best = game.score;
+  saveBest(best);
+}
+
 function pause() {
+  keepBest();
   setState('paused');
   sleep();
 }
 
 function finish() {
-  const record = game.score > best;
-  if (record) {
-    best = game.score;
-    saveBest(best);
-  }
-  find('record').hidden = !record;
+  keepBest();
+  find('record').hidden = game.score <= toBeat;
   find('final').textContent = game.score.toLocaleString('en');
   find('summary').textContent = `${served} ${served === 1 ? 'plate' : 'plates'} served. Longest roll: ${longest}.`;
   setState('over');
@@ -224,7 +233,7 @@ function fail(text: string) {
 
 // Frames: only while something moves
 
-const moving = () => !document.hidden && (state === 'playing' || (state === 'start' && !prefersReducedMotion()));
+const moving = () => !document.hidden && (state === 'playing' || (state === 'start' && demoLeft > 0 && !prefersReducedMotion()));
 
 function wake() {
   if (frame || !view || !moving()) return;
@@ -263,10 +272,11 @@ function wakeNext() {
 }
 
 function demo(seconds: number) {
-  const between = clock.advance(seconds * 0.55, () => step(game, autopilot(game)));
+  demoLeft -= seconds;
+  const pace = seconds * 0.55 * Math.min(1, Math.max(0, demoLeft / 1.5));
+  const between = clock.advance(pace, () => step(game, autopilot(game)));
   for (const event of game.events.splice(0)) if (event.type !== 'close') view?.show(event, game);
-  if (game.over) game = createGame(Date.now());
-  view?.draw(game, between, seconds * 0.55, 'title');
+  view?.draw(game, between, pace, 'title');
 }
 
 function run(seconds: number) {
@@ -316,7 +326,8 @@ window.addEventListener('resize', redraw);
 let stateBeforeLoss: State = 'start';
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault(); // allows the browser to bring it back
-  stateBeforeLoss = state === 'playing' ? 'paused' : state;
+  if (state === 'playing') pause();
+  stateBeforeLoss = state;
   fail('The browser stopped the graphics for a moment. The game goes on as soon as they are back. If nothing happens, reload the page.');
 });
 canvas.addEventListener('webglcontextrestored', () => {

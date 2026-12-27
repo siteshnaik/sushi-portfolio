@@ -159,7 +159,7 @@ describe('the belt', () => {
       expect(game.speed).toBeGreaterThan(14);
       expect(game.things.length).toBeLessThan(60);
     }
-  });
+  }, 30_000); // simulates 24 minutes, which is slow on a busy machine
 
   test('always leaves a gap wide enough for the head', () => {
     const game = createGame(3);
