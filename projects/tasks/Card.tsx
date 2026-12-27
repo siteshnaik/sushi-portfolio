@@ -10,20 +10,23 @@ interface Props {
   lifted: boolean;
   /** Being dragged by a pointer: kept in the page but out of sight. */
   dragged: boolean;
-  editing: boolean;
+  /** The text in the editor, or null when the card is not being edited. */
+  draft: string | null;
   menuOpen: boolean;
   onHandleDown: (e: PointerEvent<HTMLButtonElement>) => void;
   onHandleKey: (e: KeyboardEvent) => void;
   onHandlePress: () => void;
   onMenu: (open: boolean) => void;
   onMove: (to: Place) => void;
-  onEdit: (editing: boolean) => void;
-  onSave: (title: string) => void;
+  onEdit: () => void;
+  onDraft: (text: string) => void;
+  onCancel: () => void;
+  onSave: () => void;
   onDelete: () => void;
 }
 
 export function Card(props: Props) {
-  const { task, at, lifted, dragged, editing, menuOpen } = props;
+  const { task, at, lifted, dragged, draft, menuOpen } = props;
   const name = `“${task.title}”`;
   const targets: { label: string; to: Place }[] = [
     ...(at.index > 0 ? [{ label: 'Up', to: { ...at, index: at.index - 1 } }] : []),
@@ -35,8 +38,8 @@ export function Card(props: Props) {
 
   return (
     <li className={`card${lifted ? ' lifted' : ''}${dragged ? ' dragged' : ''}`} data-task={task.id}>
-      {editing ? (
-        <Editor title={task.title} onSave={props.onSave} onCancel={() => props.onEdit(false)} />
+      {draft !== null ? (
+        <Editor text={draft} onChange={props.onDraft} onSave={props.onSave} onCancel={props.onCancel} />
       ) : (
         <>
           <div className="card-main">
@@ -83,7 +86,7 @@ export function Card(props: Props) {
               className="link"
               data-focus={`edit:${task.id}`}
               aria-label={`Edit ${name}`}
-              onClick={() => props.onEdit(true)}
+              onClick={props.onEdit}
             >
               Edit
             </button>
@@ -106,15 +109,21 @@ export function Card(props: Props) {
   );
 }
 
-function Editor({ title, onSave, onCancel }: { title: string; onSave: (t: string) => void; onCancel: () => void }) {
-  const [text, setText] = useState(title);
+interface EditorProps {
+  text: string;
+  onChange: (text: string) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}
+
+function Editor({ text, onChange, onSave, onCancel }: EditorProps) {
   const [refused, setRefused] = useState(false);
   return (
     <form
       className="editor"
       onSubmit={(e) => {
         e.preventDefault();
-        if (cleanTitle(text)) onSave(text);
+        if (cleanTitle(text)) onSave();
         else setRefused(true);
       }}
       onKeyDown={(e) => e.key === 'Escape' && onCancel()}
@@ -128,7 +137,7 @@ function Editor({ title, onSave, onCancel }: { title: string; onSave: (t: string
         maxLength={TITLE_MAX}
         autoFocus
         onChange={(e) => {
-          setText(e.target.value);
+          onChange(e.target.value);
           setRefused(false);
         }}
       />

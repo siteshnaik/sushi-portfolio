@@ -91,6 +91,17 @@ describe('storage', () => {
     expect(result).toEqual({ board: { todo: [{ id: 'a', title: 'A' }], doing: [], done: [] }, problem: 'damaged' });
   });
 
+  it('keeps the readable tasks when there is no room for the copy', () => {
+    const store = storage({ [STORAGE_KEY]: '{"todo":[{"id":"a","title":"A"},5],"doing":[],"done":[]}' });
+    store.get().setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    expect(load(store.get)).toEqual({
+      board: { todo: [{ id: 'a', title: 'A' }], doing: [], done: [] },
+      problem: 'damaged',
+    });
+  });
+
   it('still works when storage is blocked', () => {
     expect(load(blocked)).toEqual({ board: exampleBoard(), problem: 'blocked' });
     expect(save(blocked, board())).toBe(false);

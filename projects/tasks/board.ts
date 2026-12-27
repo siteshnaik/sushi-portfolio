@@ -118,7 +118,13 @@ export function load(storage: () => Storage): { board: Board; problem: Problem }
     if (raw === null) return { board: exampleBoard(), problem: null };
     const { board, damaged } = parse(raw);
     // The next save overwrites the original, so keep a copy of it.
-    if (damaged) store.setItem(BACKUP_KEY, raw);
+    if (damaged) {
+      try {
+        store.setItem(BACKUP_KEY, raw);
+      } catch {
+        // No room for the copy. The readable tasks matter more.
+      }
+    }
     return { board, problem: damaged ? 'damaged' : null };
   } catch {
     return { board: exampleBoard(), problem: 'blocked' };

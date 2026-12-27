@@ -3,7 +3,7 @@ import { AddTask } from './AddTask';
 import { EmptyPlate, Grip, Nigiri } from './art';
 import {
   add, type Board, cleanTitle, type ColumnId, columns, columnTitle, edit, find, insert, load, move, type Place,
-  remove, save, type Task,
+  parse, remove, save, STORAGE_KEY, type Task,
 } from './board';
 import { Card } from './Card';
 import { trackPointer } from './drag';
@@ -46,7 +46,8 @@ export function App() {
   const [saved, setSaved] = useState(true);
   const [moving, setMovingState] = useState<Moving | null>(null);
   const [ghost, setGhost] = useState<Ghost | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  // The typed text lives here so it outlasts the card. `gone` means another tab deleted the task.
+  const [editing, setEditing] = useState<{ id: string; text: string; gone?: boolean } | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<{ task: Task; at: Place } | null>(null);
   const [message, setMessage] = useState('');
@@ -56,13 +57,36 @@ export function App() {
   const pointer = useRef({ x: 0, y: 0 });
   const stopTracking = useRef<() => void>(undefined);
   const focusNext = useRef('');
+  const received = useRef<Board>(null);
 
   const setMoving = (next: Moving | null) => {
     movingRef.current = next;
     setMovingState(next);
   };
 
-  useEffect(() => setSaved(save(storage, board)), [board]);
+  useEffect(() => {
+    if (board !== received.current) setSaved(save(storage, board));
+  }, [board]);
+
+  // Another tab saved: take over its board, or the next save here would undo that change.
+  useEffect(() => {
+    const takeOver = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || e.newValue === null) return;
+      const { board: theirs, damaged } = parse(e.newValue);
+      if (damaged) return;
+      // A card being edited stays, even if the other tab deleted it.
+      const mine = editing && find(board, editing.id);
+      const gone = !!mine && !find(theirs, editing.id);
+      const next = gone ? insert(theirs, mine.task, mine) : theirs;
+      if (editing) setEditing({ ...editing, gone });
+      // A card that changes column is drawn anew and would drop the focus.
+      focusNext.current = (document.activeElement as HTMLElement).dataset.focus ?? '';
+      received.current = next;
+      setBoard(next);
+    };
+    window.addEventListener('storage', takeOver);
+    return () => window.removeEventListener('storage', takeOver);
+  });
   useEffect(() => () => stopTracking.current?.(), []);
 
   const placeGhost = () => {
@@ -78,6 +102,11 @@ export function App() {
     document.querySelector<HTMLElement>(`[data-focus="${focusNext.current}"]`)?.focus();
     focusNext.current = '';
   });
+
+  // The task on its way can be deleted, here or in another tab.
+  useLayoutEffect(() => {
+    if (moving && !find(board, moving.id)) cancelMove();
+  }, [board, moving]);
 
   // A keyboard pick-up ends if the visitor clicks somewhere else.
   const carrying = moving?.by === 'keys';
@@ -109,6 +138,7 @@ export function App() {
     if (!current) return;
     setMoving(null);
     setGhost(null);
+    if (!find(board, current.id)) return;
     if (current.by === 'keys') focusNext.current = `handle:${current.id}`;
     setMessage(`Move cancelled. ${title(current.id)} is back in ${where(board, current.id)}.`);
   }
@@ -192,9 +222,31 @@ export function App() {
     setMessage(`Deleted ${title(id)}. Undo is available.`);
   }
 
+  function cancelEdit() {
+    if (editing!.gone) setBoard(remove(board, editing!.id));
+    setEditing(null);
+  }
+
+  function saveEdit() {
+    const { id, text, gone } = editing!;
+    const next = edit(board, id, text);
+    // A new object even without a new title, so that a task deleted elsewhere is saved again.
+    setBoard(gone ? { ...next } : next);
+    setEditing(null);
+    setMessage(`Saved “${cleanTitle(text)}”.`);
+  }
+
+  function startEdit(id: string) {
+    // Only one editor is open: what was typed in the other one is kept.
+    if (editing) (cleanTitle(editing.text) ? saveEdit : cancelEdit)();
+    setEditing({ id, text: find(board, id)!.task.title });
+    setMenu(null);
+  }
+
   function undo() {
     const { task, at } = deleted!;
-    const next = insert(board, task, at);
+    // Another tab may have brought the task back already.
+    const next = insert(remove(board, task.id), task, at);
     setBoard(next);
     setDeleted(null);
     focusNext.current = `handle:${task.id}`;
@@ -272,23 +324,22 @@ export function App() {
                         count={tasks.length}
                         lifted={moving?.by === 'keys' && moving.id === task.id}
                         dragged={moving?.by === 'pointer' && moving.id === task.id}
-                        editing={editing === task.id}
+                        draft={editing?.id === task.id ? editing.text : null}
                         menuOpen={menu === task.id}
                         onHandleDown={(e) => onHandleDown(task.id, e)}
                         onHandleKey={onHandleKey}
                         onHandlePress={() => (movingRef.current?.by === 'keys' ? dropMove() : pickUp(task.id))}
                         onMenu={(open) => setMenu(open ? task.id : null)}
                         onMove={(to) => moveTo(task.id, to)}
-                        onEdit={(on) => {
-                          setEditing(on ? task.id : null);
-                          setMenu(null);
-                          if (!on) focusNext.current = `edit:${task.id}`;
-                        }}
-                        onSave={(text) => {
-                          setBoard(edit(board, task.id, text));
-                          setEditing(null);
+                        onEdit={() => startEdit(task.id)}
+                        onDraft={(text) => setEditing({ ...editing!, text })}
+                        onCancel={() => {
+                          cancelEdit();
                           focusNext.current = `edit:${task.id}`;
-                          setMessage(`Saved “${cleanTitle(text)}”.`);
+                        }}
+                        onSave={() => {
+                          saveEdit();
+                          focusNext.current = `edit:${task.id}`;
                         }}
                         onDelete={() => deleteTask(task.id)}
                       />

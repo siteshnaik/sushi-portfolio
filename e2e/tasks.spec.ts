@@ -143,6 +143,79 @@ test('moves with the "Move to" buttons', async ({ page }) => {
   await expect(page.getByRole('group')).toHaveCount(0);
 });
 
+test('two open tabs keep each other’s changes', async ({ page, context }) => {
+  await page.goto(URL);
+  const other = await context.newPage();
+  other.on('pageerror', (e) => errors.push(e.message));
+  other.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await other.goto(URL);
+
+  await addTask(page, 'To do', 'From tab A');
+  await expect(titles(other, 'To do').last()).toHaveText('From tab A');
+  await addTask(other, 'To do', 'From tab B');
+  await expect(titles(page, 'To do').last()).toHaveText('From tab B');
+  await page.reload();
+  await expect(titles(page, 'To do')).toHaveText([`${DRAG}Sample`, `${NORI}Sample`, 'From tab A', 'From tab B']);
+
+  // An edit under way keeps its text while the other tab moves or deletes the card.
+  await page.getByRole('button', { name: `Edit “${NORI}”` }).click();
+  const input = page.getByRole('textbox', { name: 'Task title' });
+  await input.fill('Half typed');
+  await other.getByRole('button', { name: `Move to… “${NORI}”` }).click();
+  await other.getByRole('group').getByRole('button', { name: 'Done' }).click();
+  await expect(column(page, 'Done').locator('.editor')).toBeVisible();
+  await expect(input).toHaveValue('Half typed');
+  await other.getByRole('button', { name: `Delete “${NORI}”` }).click();
+  await expect(column(other, 'Done').locator('.card')).toHaveCount(1);
+  await expect(input).toHaveValue('Half typed');
+  await input.press('Enter');
+  await expect(titles(other, 'Done').last()).toHaveText('Half typed');
+
+  // A card carried by keyboard stays carried, and drops into the newest board.
+  const grip = handle(page, DRAG);
+  await grip.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  await addTask(other, 'Doing', 'Added meanwhile');
+  await expect(titles(page, 'Doing')).toContainText(['Added meanwhile']);
+  await expect(grip).toHaveAttribute('aria-pressed', 'true');
+  await expect(grip).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titles(other, 'Doing')).toContainText([DRAG, 'Added meanwhile']);
+
+  // Carried here, deleted there.
+  await grip.press('Enter');
+  await other.getByRole('button', { name: `Delete “${DRAG}”` }).click();
+  await expect(grip).toHaveCount(0);
+  await expect(page.locator('.keys')).toHaveCount(0);
+  await page.locator('h1').click();
+});
+
+test('editing a second card saves the first', async ({ page }) => {
+  await page.goto(URL);
+  await page.getByRole('button', { name: `Edit “${DRAG}”` }).click();
+  await page.getByRole('textbox', { name: 'Task title' }).fill('Typed and left');
+  await page.getByRole('button', { name: `Edit “${NORI}”` }).click();
+  await expect(page.getByRole('textbox', { name: 'Task title' })).toHaveValue(NORI);
+  await expect(page.getByRole('textbox', { name: 'Task title' })).toBeFocused();
+  await expect(titles(page, 'To do').first()).toHaveText('Typed and left');
+  // A blank title is not worth keeping: the old one stays.
+  await page.getByRole('textbox', { name: 'Task title' }).fill('  ');
+  await page.getByRole('button', { name: `Edit “${SALMON}”` }).click();
+  await expect(titles(page, 'To do').last()).toHaveText(`${NORI}Sample`);
+});
+
+test('deleting a carried card ends the move', async ({ page }) => {
+  await page.goto(URL);
+  await handle(page, DRAG).press('Enter');
+  // As a screen reader may: a click with no pointer event before it.
+  await page.getByRole('button', { name: `Delete “${DRAG}”` }).dispatchEvent('click');
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
+  await expect(page.locator('.keys')).toHaveCount(0);
+  await page.locator('h1').click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(titles(page, 'To do')).toHaveText([`${DRAG}Sample`, `${NORI}Sample`]);
+});
+
 test('drags with the mouse between and inside columns', async ({ page }) => {
   await page.goto(URL);
   const start = await centre(handle(page, DRAG));
