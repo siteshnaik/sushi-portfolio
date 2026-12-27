@@ -156,7 +156,8 @@ export const useSite = create<State>()((set) => ({
     set((s) => (s.stage === 'dish' && s.project ? { served: true } : {})),
   skip: () => set((s) => ({ skips: s.skips + 1 })),
   lift: (ingredient) => set({ ingredient }),
-  lookAtWall: () => set({ stage: 'wall', project: null, ingredient: null }),
+  // Without the 3D the frames are listed in the Quick Menu.
+  lookAtWall: () => set((s) => (s.scene ? { stage: 'wall', project: null, ingredient: null } : { quick: true })),
   // Back closes a lifted ingredient first, then steps out one stage.
   back: () =>
     set((s) => (s.ingredient ? { ingredient: null } : { stage: previous[s.stage], project: null })),

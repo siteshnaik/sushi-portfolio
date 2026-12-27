@@ -50,17 +50,28 @@ export function titleOf({ stage, project, panel, quick, name }: Place & { name: 
 const quickHeading = ({ stage, project }: Pick<Place, 'stage' | 'project'>) =>
   project ? `quick-${project}` : stage === 'wall' ? 'quick-wall' : stage === 'menu' ? 'quick-projects' : null;
 
+/** On a fresh page React needs a few frames before the heading exists. */
+function focusWhenDrawn(id: string, frames = 60) {
+  requestAnimationFrame(() => {
+    const heading = document.getElementById(id);
+    if (heading) heading.focus();
+    else if (frames > 0) focusWhenDrawn(id, frames - 1);
+  });
+}
+
 /** Opens the view in the address. Call it before the first render, so no view changes on arrival. */
 export function openAddress() {
   const place = placeOf(location.hash);
   if (!location.hash || !place) return;
-  // Without 3D there is no such view, so stay in the Quick Menu.
-  const stay = !useSite.getState().can3d && 'stage' in place;
+  // Without 3D there is no such view, so stay in the Quick Menu. A phone that has not
+  // asked for the 3D still gets the drawn views, except the wall, which has nothing to show.
+  const { can3d, scene } = useSite.getState();
+  const stay = 'stage' in place && (!can3d || (place.stage === 'wall' && !scene));
   // A sheet's address does not say which view it lies over; the history entry does.
   const under = place.panel && history.state?.under ? placeOf(history.state.under) : null;
   useSite.setState({ ...under, ...place, ...(stay && { quick: true }) });
   const heading = stay ? quickHeading(place) : null;
-  if (heading) requestAnimationFrame(() => document.getElementById(heading)?.focus());
+  if (heading) focusWhenDrawn(heading);
 }
 
 /**

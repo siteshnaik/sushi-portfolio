@@ -32,13 +32,15 @@ const framing: Record<Stage, { across: number; widest: number; stepBack: number;
   wall: { across: 0.55, widest: 0.75, stepBack: 1.5, parallax: 0 },
 };
 
-function frame(stage: Stage, aspect: number, wide: boolean, out: Pose) {
+function frame(stage: Stage, width: number, height: number, out: Pose) {
+  const aspect = width / height;
+  const wide = width >= CARD_BESIDE;
   const { across, widest, stepBack } = framing[stage];
   const shot = cameraShots[stage];
   const needed = Math.max(baseZoom, across / aspect);
   out.zoom = Math.min(needed, widest);
-  // The project card covers the right side, or the lower half on phones.
-  out.left = stage === 'dish' && wide ? 0.15 : 0;
+  // The menu or project card covers the right side, or the lower half on phones.
+  out.left = !wide ? 0 : stage === 'dish' ? 0.15 : stage === 'menu' && width < 1200 ? 0.1 : 0;
   out.up = stage === 'dish' && !wide ? 0.07 : 0;
   out.target.fromArray(shot.target);
   out.position
@@ -101,7 +103,7 @@ export function CameraRig() {
   useFrame(({ size }, dt) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const { from, to, now, progress } = rig;
-    frame(rig.stage, size.width / size.height, size.width >= CARD_BESIDE, to);
+    frame(rig.stage, size.width, size.height, to);
     now.position.lerpVectors(from.position, to.position, progress);
     now.target.lerpVectors(from.target, to.target, progress);
     now.zoom = lerp(from.zoom, to.zoom, progress);

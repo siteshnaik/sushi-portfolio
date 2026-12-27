@@ -170,3 +170,20 @@ test('leaving the 3D lets go of the old renderer, and sheets let it rest', async
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await expect.poll(frame).toBeGreaterThan(resting + 2);
 });
+
+test('the wall address on a phone opens the wall part of the Quick Menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/wall');
+  await expect(page.getByRole('heading', { name: 'On the wall' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'On the wall' })).toBeInViewport();
+  await at(page, '#/quick');
+});
+
+test('without WebGL a project link opens that project in the Quick Menu', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/#/project/beats');
+  await expect(page.getByRole('heading', { name: 'Beat Maker' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Beat Maker' })).toBeInViewport();
+});
