@@ -1,5 +1,9 @@
 # Sushi Portfolio
 
+**Live site: https://siteshnaik.github.io/sushi-portfolio/**
+
+![The restaurant at night, with the landing card](docs/preview.png)
+
 A web developer portfolio served as a cartoon 3D sushi restaurant. Walk in from the street, order a project from chef Daichi, and lift the ingredients to see what it is made of. There is also a fast 2D version, the Quick Menu, with the same content.
 
 Four small working apps are on the menu: a task board, an arcade game, a weather dashboard and a beat maker.
@@ -31,7 +35,7 @@ Add `?fps` to the address to see frames per second and draw calls.
 ## Make it yours
 
 - **Name for every visitor:** change `name` in `src/shared/identity.ts`. A visitor can also click the name sign, which changes it only in their own browser.
-- **Role, skills, degree, achievements:** `src/shared/identity.ts`. Once everything is real, set `sample` to `false` there and all "Sample" marks go away. Fill in `codeUrl` to show links to the source code.
+- **Role, skills, degree, achievements:** `src/shared/identity.ts`. Once everything is real, set `sample` to `false` there and all "Sample" marks go away. `codeUrl` is where the "View the code" links go; leave it empty to hide them.
 - **Tagline, bio, chef's lines, order ticket:** `src/shared/copy.ts`
 - **Projects:** `src/shared/projects.ts`
 - **Colors:** `src/shared/palette.ts`, plus the variables at the top of `src/styles.css`
@@ -40,7 +44,7 @@ The order ticket is a demo and sends nothing.
 
 ## Publish it
 
-Nothing is published yet. `docs/pages-workflow.yml` is a ready GitHub Pages workflow with instructions at the top.
+Every push to `main` publishes the site with GitHub Pages, through `.github/workflows/pages.yml`. It runs the type check and unit tests first and stops if they fail. In a copy of this repository, first set Settings > Pages > Source to "GitHub Actions".
 
 ## More
 

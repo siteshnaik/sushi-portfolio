@@ -7,7 +7,7 @@ export const identity = {
   /** Set to false once everything below is real. It removes every "Sample" mark and notice. */
   sample: true,
   /** The public address of the source code. The "View the code" links appear once it is filled in. */
-  codeUrl: '',
+  codeUrl: 'https://github.com/siteshnaik/sushi-portfolio',
   name: 'Rohan',
   altName: 'Souta-kun',
   role: 'Web Developer',

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 2026-12-27. The site is finished and pushed to `main`. It is **not published**.
+Last updated 2026-12-27. The site is finished and pushed to `main`. The owner asked for it to be public. Pushes to `main` publish it once the repository is public and Pages is set to "GitHub Actions".
 
 ## What works
 - **Restaurant:** street, flight through the door, chef Daichi, menu, four dishes with liftable ingredients, achievements wall, skill belt, bell, lucky cat, day and night, sound (off by default), Pause motion.
@@ -36,9 +36,7 @@ Draw calls peaked at 109 (limit 120) and triangles at 133,000 (limit 150,000), m
 1. **Firefox:** run `npx playwright install firefox` and `npm run check` on your own computer. To do it in the cloud, allow `cdn.playwright.dev` in the environment's network settings.
 2. **Speed:** open the site with `?fps` on the Radeon R4 PC. If it stays under 30, it lowers its own resolution after 3 seconds.
 3. **Weather:** search for one city, to confirm it works with live data.
-4. **Code link:** the design asks for one on each project. Put the address in `codeUrl` in `src/shared/identity.ts`. It is empty, because making the code public is your choice.
-5. **Your real details:** replace the sample content in `src/shared/identity.ts`, then set `sample` to `false`.
-6. **Publishing:** `docs/pages-workflow.yml` is ready, with instructions at the top.
+4. **Your real details:** replace the sample content in `src/shared/identity.ts`, then set `sample` to `false`.
 
 ## Choices made along the way
 - Chromium stands in for Firefox in the cloud: `CHECK_BROWSER=chromium npm run check`.

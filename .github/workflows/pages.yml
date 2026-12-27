@@ -1,7 +1,4 @@
-# NOT ACTIVE. To publish the site on GitHub Pages:
-#   1. Settings > Pages > Source: "GitHub Actions".
-#   2. Copy this file to .github/workflows/pages.yml and push it to main.
-# From then on every push to main publishes the site.
+# Every push to main publishes the site. Needs Settings > Pages > Source: "GitHub Actions".
 name: Publish to GitHub Pages
 
 on:
@@ -25,8 +22,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -34,9 +31,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

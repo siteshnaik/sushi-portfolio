@@ -93,6 +93,11 @@ export function ProjectCard({ project }: { project: Project }) {
       )}
       <div className="menu-side-body">
         <p>{project.summary}</p>
+        {identity.codeUrl && (
+          <a className="menu-code" href={identity.codeUrl}>
+            View the code
+          </a>
+        )}
         <h3>The problem</h3>
         <p>{project.problem}</p>
         <h3>Key decision</h3>
@@ -124,11 +129,6 @@ export function ProjectCard({ project }: { project: Project }) {
         <a className="button primary" href={project.href}>
           Open live project
         </a>
-        {identity.codeUrl && (
-          <a className="button" href={identity.codeUrl}>
-            View the code
-          </a>
-        )}
         <CopyLink project={project} />
       </footer>
     </section>
