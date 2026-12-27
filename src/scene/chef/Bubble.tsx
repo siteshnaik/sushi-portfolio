@@ -3,14 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Camera, type Object3D, Vector3 } from 'three';
 import { anchors, type Vec3 } from '@/shared/layout';
-import { chefLines, serveLines, withName } from '@/shared/copy';
+import { chefLines, japanese, serveLines, withName } from '@/shared/copy';
 import { type Stage, useSite } from '@/shared/store';
 import './chef.css';
 
 const VISIBLE_SECONDS = 5;
 const EDGE = 12; // px kept free at the sides
 const TOP = 68; // px kept free for the bar
-const PANEL = 440; // px on the right under the menu or project card, on wide screens
+const PANEL = 452; // px on the right under the menu or project card, on wide screens
 const WIDE = 700; // from this width the serving line goes beside his face, see chef.css
 
 type Topic = keyof typeof chefLines;
@@ -81,6 +81,16 @@ export function Bubble() {
   const name = useSite((s) => s.name);
   const narrow = useThree((s) => s.size.width < WIDE);
   const [open, setOpen] = useState(false);
+  // Split at odd positions into Japanese words. The name is filled in last, so it is never split.
+  const spoken = text.split(japanese).map((part, i) =>
+    i % 2 ? (
+      <span key={i} lang="ja-Latn">
+        {part}
+      </span>
+    ) : (
+      withName(part, name)
+    ),
+  );
   const left = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   // Html loses its content if its parent element changes, so give it a fixed one.
@@ -110,13 +120,17 @@ export function Bubble() {
       const beside = box.current?.dataset.stage === 'dish' && size.width >= WIDE;
       const x = ((p.x + 1) / 2) * size.width - (beside ? w : 0);
       const y = ((1 - p.y) / 2) * size.height + (beside ? h / 2 : 0);
-      return [Math.max(w, Math.min(right - w, x)), Math.min(size.height - 90, Math.max(h + TOP, y))];
+      return [Math.max(w, Math.min(right - w, x)), Math.min(size.height - (box.current?.dataset.stage === 'wall' ? 124 : 90), Math.max(h + TOP, y))];
     };
   }, []);
 
   return (
     <Html portal={portal} position={(narrow && narrowPlaces[stage]) || places[stage]} calculatePosition={place} zIndexRange={[1, 0]} pointerEvents="none" style={{ pointerEvents: 'none' }}>
-      <div ref={box} className="chef-bubble" data-open={open} data-stage={stage} aria-live="polite">
+      {/* Read from a part that is never hidden: screen readers skip text that arrives in a hidden one. */}
+      <p className="visually-hidden" role="status">
+        {spoken}
+      </p>
+      <div ref={box} className="chef-bubble" data-open={open} data-stage={stage} aria-hidden="true">
         {withName(text, name)}
       </div>
     </Html>

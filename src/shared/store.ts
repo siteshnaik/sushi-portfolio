@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { identity } from './identity';
+import { motion } from './motion';
 import { type IngredientId, type ProjectId, projects } from './projects';
 
 export type Stage = 'street' | 'counter' | 'menu' | 'dish' | 'wall';
@@ -17,31 +18,22 @@ export const cleanName = (raw: string) =>
   Array.from(raw.replace(/\s+/g, ' ').trim()).slice(0, NAME_MAX).join('').trim() || identity.name;
 
 const ASKED_3D_KEY = 'sushi.3d';
+const TIME_KEY = 'sushi.time';
 const VIEWED_KEY = 'sushi.viewed';
 
-/** Kept for the visit, because opening a project leaves the page. */
-function readViewed(): ProjectId[] {
+// Choices kept for this visit, because opening a project leaves the page.
+const keep = (key: string, value: string) => {
   try {
-    const ids: unknown = JSON.parse(sessionStorage.getItem(VIEWED_KEY) ?? '[]');
-    return Array.isArray(ids) ? projects.map((p) => p.id).filter((id) => ids.includes(id)) : [];
+    sessionStorage.setItem(key, value);
   } catch {
-    return []; // storage blocked or damaged
-  }
-}
-
-/** Remembers for this visit that a phone visitor asked for the 3D. */
-const keepAsked = () => {
-  try {
-    sessionStorage.setItem(ASKED_3D_KEY, 'yes');
-  } catch {
-    // storage blocked: they will be asked again
+    // storage blocked: the choice lasts until the page closes
   }
 };
-const asked3d = () => {
+const kept = (key: string) => {
   try {
-    return sessionStorage.getItem(ASKED_3D_KEY) === 'yes';
+    return sessionStorage.getItem(key);
   } catch {
-    return false;
+    return null;
   }
 };
 
@@ -64,7 +56,7 @@ const previous: Record<Stage, Stage> = {
 /** Opens a view directly, for tests: ?stage=dish&project=game&time=night */
 export function startFrom(search: string) {
   const query = new URLSearchParams(search);
-  const time = query.get('time');
+  const time = query.get('time') ?? kept(TIME_KEY);
   const project = projects.find((p) => p.id === query.get('project'))?.id ?? null;
   const asked = query.get('stage') ?? '';
   const known = Object.hasOwn(previous, asked) && (asked !== 'dish' || project);
@@ -100,6 +92,8 @@ interface State {
   time: TimeOfDay;
   quality: Quality;
   sound: boolean;
+  /** The visitor paused all movement. `prefersReducedMotion()` follows it. */
+  still: boolean;
   /** False without WebGL, or once the 3D scene has failed to load. */
   can3d: boolean;
   /** The 2D version is showing and the 3D scene is not mounted. */
@@ -125,6 +119,7 @@ interface State {
   toggleTime: () => void;
   setQuality: (quality: Quality) => void;
   toggleSound: () => void;
+  toggleStill: () => void;
   setQuick: (quick: boolean) => void;
   setPanel: (panel: Panel | null) => void;
   setSceneReady: (ready: boolean) => void;
@@ -141,16 +136,17 @@ export const useSite = create<State>()((set) => ({
   skips: 0,
   quality: 'high',
   sound: false,
+  still: false,
   can3d,
   quick: !can3d,
   panel: null,
-  scene: wants3d(window.innerWidth, window.innerHeight, location.search) || asked3d(),
+  scene: wants3d(window.innerWidth, window.innerHeight, location.search) || kept(ASKED_3D_KEY) === 'yes',
   sceneReady: false,
-  viewed: readViewed(),
+  viewed: (kept(VIEWED_KEY) ?? '').split(',').filter((id): id is ProjectId => projects.some((p) => p.id === id)),
   name: readName(),
   shout: { text: '', count: 0 },
   enter: () => {
-    keepAsked();
+    keep(ASKED_3D_KEY, 'yes'); // phones only load it when asked
     set({ stage: 'counter', scene: true, quick: false });
   },
   openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
@@ -164,11 +160,20 @@ export const useSite = create<State>()((set) => ({
   // Back closes a lifted ingredient first, then steps out one stage.
   back: () =>
     set((s) => (s.ingredient ? { ingredient: null } : { stage: previous[s.stage], project: null })),
-  toggleTime: () => set((s) => ({ time: s.time === 'day' ? 'night' : 'day' })),
+  toggleTime: () =>
+    set((s) => {
+      const time = s.time === 'day' ? 'night' : 'day';
+      keep(TIME_KEY, time);
+      return { time };
+    }),
   setQuality: (quality) => set({ quality }),
   toggleSound: () => set((s) => ({ sound: !s.sound })),
+  toggleStill: () => {
+    motion.still = !motion.still;
+    set({ still: motion.still });
+  },
   setQuick: (quick) => {
-    if (!quick) keepAsked();
+    if (!quick) keep(ASKED_3D_KEY, 'yes');
     set(quick ? { quick } : { quick, scene: true });
   },
   setPanel: (panel) => set({ panel }),
@@ -191,11 +196,7 @@ export const useSite = create<State>()((set) => ({
 const remember = ({ served, project, viewed }: State) => {
   if (!served || !project || viewed.includes(project)) return;
   const all = [...viewed, project];
-  try {
-    sessionStorage.setItem(VIEWED_KEY, JSON.stringify(all));
-  } catch {
-    // storage blocked: it still counts until the page closes
-  }
+  keep(VIEWED_KEY, all.join());
   useSite.setState({ viewed: all });
 };
 remember(useSite.getState());

@@ -108,3 +108,23 @@ test('a phone that asked for the 3D gets it again after a project', async ({ pag
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Task Board' })).not.toBeFocused();
 });
+
+test('a reloaded sheet closes to the view it was opened from', async ({ page }) => {
+  await page.goto('/#/project/game');
+  await button(page, 'Contact').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).first().waitFor();
+  await page.reload();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).first().click();
+  await at(page, '#/project/game');
+  await expect(page.locator('main')).toHaveAttribute('data-stage', 'dish');
+});
+
+test('day and night stay as chosen after a reload', async ({ page }) => {
+  await page.goto('/#/menu');
+  const toggle = page.getByRole('button', { name: /^Switch to/ });
+  const before = await toggle.getAttribute('aria-label');
+  await toggle.click();
+  await expect(toggle).not.toHaveAccessibleName(before!);
+  await page.reload();
+  await expect(toggle).not.toHaveAccessibleName(before!);
+});

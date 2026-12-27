@@ -4,6 +4,10 @@
  * {name} is replaced with the name currently shown on the site.
  */
 export const identity = {
+  /** Set to false once everything below is real. It removes every "Sample" mark and notice. */
+  sample: true,
+  /** The public address of the source code. The "View the code" links appear once it is filled in. */
+  codeUrl: '',
   name: 'Rohan',
   altName: 'Souta-kun',
   role: 'Web Developer',

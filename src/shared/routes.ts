@@ -1,3 +1,4 @@
+import { site, withName } from './copy';
 import { projects } from './projects';
 import { type Panel, type Stage, useSite } from './store';
 
@@ -28,6 +29,23 @@ export function placeOf(hash: string) {
   return { ...closed, stage, project: null };
 }
 
+const titles: Partial<Record<Stage | Panel, string>> = {
+  counter: 'The counter',
+  menu: 'Projects',
+  wall: 'The wall',
+  cv: 'CV',
+  contact: 'Order ticket',
+};
+
+/** The browser tab and history name the view, so entries can be told apart. */
+export function titleOf({ stage, project, panel, quick, name }: Place & { name: string }) {
+  const view =
+    (panel && titles[panel]) ||
+    (quick ? 'Quick Menu' : (projects.find((p) => p.id === project)?.title ?? titles[stage]));
+  const shop = withName(site.restaurant, name);
+  return view ? `${view} · ${shop}` : `${shop}: ${site.tagline}`;
+}
+
 /** Where the Quick Menu keeps the content of a 3D view. */
 const quickHeading = ({ stage, project }: Pick<Place, 'stage' | 'project'>) =>
   project ? `quick-${project}` : stage === 'wall' ? 'quick-wall' : stage === 'menu' ? 'quick-projects' : null;
@@ -38,7 +56,9 @@ export function openAddress() {
   if (!location.hash || !place) return;
   // Without 3D there is no such view, so stay in the Quick Menu.
   const stay = !useSite.getState().can3d && 'stage' in place;
-  useSite.setState(stay ? { ...place, quick: true } : place);
+  // A sheet's address does not say which view it lies over; the history entry does.
+  const under = 'panel' in place && place.panel ? placeOf(history.state?.under ?? '') : null;
+  useSite.setState({ ...under, ...place, ...(stay && { quick: true }) });
   const heading = stay ? quickHeading(place) : null;
   if (heading) requestAnimationFrame(() => document.getElementById(heading)?.focus());
 }
@@ -63,12 +83,13 @@ export function startRouting() {
 
   const record = () => {
     const now = location.hash || '#/';
-    const address = addressOf(useSite.getState());
+    const state = useSite.getState();
+    const address = addressOf(state);
     if (following || steppingBack || address === now) return;
     if (history.state?.from === address) {
       steppingBack = true;
       history.back();
-    } else history.pushState({ from: now }, '', address);
+    } else history.pushState({ from: now, under: addressOf({ ...state, panel: null }) }, '', address);
   };
 
   const onPop = () => {
@@ -78,7 +99,9 @@ export function startRouting() {
   };
 
   replace();
+  document.title = titleOf(useSite.getState());
   const stop = useSite.subscribe((state, before) => {
+    document.title = titleOf(state);
     if (before.can3d && !state.can3d) replace(); // or Back would lead to the broken view again
     else record();
   });

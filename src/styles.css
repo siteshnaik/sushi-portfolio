@@ -41,7 +41,7 @@ body {
 :focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 9px #fff;
 }
 
 .panel {
@@ -66,6 +66,11 @@ body {
   font: 700 1em/1.2 'Zen Maru Gothic', system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
+}
+
+/* White on both sides of the ring, so it shows on bright wood and on the night scene. */
+.button:focus-visible {
+  box-shadow: 0 0 0 9px #fff;
 }
 
 .button:hover {

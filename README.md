@@ -10,7 +10,7 @@ It is a static site: Vite, React, TypeScript, React Three Fiber, GSAP and zustan
 
 ## Run it
 
-You need Node.js 22 or newer.
+You need Node.js 22.22.2 or newer (or 24.15 or newer).
 
 ```
 npm ci
@@ -31,7 +31,7 @@ Add `?fps` to the address to see frames per second and draw calls.
 ## Make it yours
 
 - **Name for every visitor:** change `name` in `src/shared/identity.ts`. A visitor can also click the name sign, which changes it only in their own browser.
-- **Role, skills, degree, achievements:** `src/shared/identity.ts`. Remove the sample notice there only once everything is real.
+- **Role, skills, degree, achievements:** `src/shared/identity.ts`. Once everything is real, set `sample` to `false` there and all "Sample" marks go away. Fill in `codeUrl` to show links to the source code.
 - **Tagline, bio, chef's lines, order ticket:** `src/shared/copy.ts`
 - **Projects:** `src/shared/projects.ts`
 - **Colors:** `src/shared/palette.ts`, plus the variables at the top of `src/styles.css`

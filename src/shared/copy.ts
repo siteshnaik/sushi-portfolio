@@ -3,6 +3,9 @@ import type { ProjectId } from './projects';
 /** Replaces {name} in a line of copy. */
 export const withName = (text: string, name: string) => text.replaceAll('{name}', () => name);
 
+/** Japanese words in the chef's lines, so screen readers pronounce them as such. */
+export const japanese = /(Irasshaimase|Konnichiwa|Konbanwa|Douzo|Arigatou gozaimashita|Hai)/i;
+
 export const site = {
   restaurant: 'Sushi {name}',
   tagline: 'Web projects, made fresh and served at the counter.',
