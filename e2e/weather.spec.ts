@@ -216,6 +216,68 @@ test('a slow old reply does not replace a newer one', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+test('the unit switch is never clipped', async ({ page }) => {
+  await mock(page);
+  await page.goto(APP);
+  const measure = () =>
+    page.locator('.units').evaluate((box) => {
+      const outer = box.getBoundingClientRect();
+      const inner = [...box.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+      return {
+        // Only the box's own 2.5px borders may be left over.
+        spare: outer.width - inner.reduce((sum, b) => sum + b.width, 0),
+        inside: inner.every((b) => b.left >= outer.left && b.right <= outer.right),
+        onScreen: outer.left >= 0 && outer.right <= window.innerWidth,
+        cut: [...box.querySelectorAll('button')].some((b) => b.scrollWidth > b.clientWidth),
+      };
+    });
+  const check = async (label: string) => {
+    await page.evaluate(() => document.fonts.ready);
+    const { spare, ...fit } = await measure();
+    expect(fit, label).toEqual({ inside: true, onScreen: true, cut: false });
+    expect(spare, label).toBeGreaterThanOrEqual(0);
+    expect(spare, label).toBeLessThan(6);
+  };
+  const widths = [320, 390, 768, 960, 1024, 1100, 1199, 1200, 1280, 1920];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await check(`${width}px`);
+  }
+  // WCAG 1.4.12 text spacing
+  await page.addStyleTag({
+    content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+  });
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await check(`${width}px with text spacing`);
+  }
+});
+
+test('an empty search says what is missing', async ({ page }) => {
+  await page.goto(APP);
+  const field = page.getByRole('textbox', { name: 'City name' });
+  await expect(field).not.toHaveAttribute('aria-invalid');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Type a city name first');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription('Type a city name first');
+  await page.keyboard.type('B');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(field).not.toHaveAttribute('aria-invalid');
+  await expect(field).not.toHaveAttribute('aria-describedby');
+  await field.fill('   ');
+  await field.press('Enter');
+  await expect(page.getByRole('alert')).toHaveText('Type a city name first');
+});
+
+test('the chosen unit shows in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(APP);
+  const background = (name: string) => page.getByRole('button', { name }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await background('°C · km/h')).not.toBe(await background('°F · mph'));
+});
+
 const sizes = [
   ['desktop', 1280, 720],
   ['phone', 390, 844],

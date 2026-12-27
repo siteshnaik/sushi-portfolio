@@ -34,6 +34,7 @@ export function App() {
   const [view, setView] = useState<View>({ kind: 'welcome' });
   const [unit, setUnit] = useState(readUnit);
   const [query, setQuery] = useState('');
+  const [blank, setBlank] = useState(false);
   const current = useRef<AbortController | null>(null);
   const acted = useRef(false);
   const content = useRef<HTMLDivElement>(null);
@@ -90,6 +91,7 @@ export function App() {
   function submit(event: FormEvent) {
     event.preventDefault();
     const name = query.trim();
+    setBlank(!name);
     if (!name) return input.current?.focus();
     acted.current = true;
     void search(name);
@@ -98,6 +100,7 @@ export function App() {
   function choose(place: Place) {
     acted.current = true;
     setQuery('');
+    setBlank(false);
     void show(place);
   }
 
@@ -137,7 +140,12 @@ export function App() {
             id="city"
             ref={input}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setBlank(false);
+            }}
+            aria-invalid={blank || undefined}
+            aria-describedby={blank ? 'city-error' : undefined}
             placeholder="Search for a city"
             autoComplete="off"
             maxLength={80}
@@ -145,6 +153,11 @@ export function App() {
           <button className="button primary" type="submit">
             Search
           </button>
+          {blank && (
+            <p id="city-error" className="field-error" role="alert">
+              Type a city name first
+            </p>
+          )}
         </form>
         <div className="units" role="group" aria-label="Units">
           {(['c', 'f'] as Unit[]).map((u) => (

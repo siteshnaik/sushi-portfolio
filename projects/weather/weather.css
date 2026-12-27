@@ -190,6 +190,7 @@ li {
 .search {
   grid-area: search;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -209,9 +210,20 @@ li {
   color: var(--muted);
 }
 
+.field-error {
+  flex-basis: 100%;
+  padding: 2px 12px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 700;
+}
+
 .units {
   grid-area: units;
   display: flex;
+  justify-self: end;
+  width: max-content;
   overflow: hidden;
   background: var(--surface);
   border: 2.5px solid var(--ink);
@@ -586,9 +598,10 @@ footer a {
   transform: rotate(-3deg);
 }
 
-@media (min-width: 960px) {
+/* The header only fits on one row once the page has its full width. */
+@media (min-width: 1200px) {
   .top {
-    grid-template-columns: auto auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas: 'title search units back';
   }
 
@@ -596,7 +609,9 @@ footer a {
     justify-self: end;
     width: min(100%, 420px);
   }
+}
 
+@media (min-width: 960px) {
   .forecast {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     grid-template-areas: 'now week' 'hours week';
@@ -629,18 +644,24 @@ footer a {
     padding-inline: 12px;
   }
 
+  /* Back and the unit switch share a row while both fit. */
   .top {
-    grid-template-areas:
-      'back units'
-      'title title'
-      'search search';
-    grid-template-columns: auto auto;
-    justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px 8px;
   }
 
+  .title,
+  .search {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .units {
+    margin-left: auto;
+  }
+
   .back {
-    justify-self: start;
     padding: 0 10px;
     font-size: 14px;
   }
@@ -690,6 +711,15 @@ footer a {
 
   .now-temp small {
     font-size: 30px;
+  }
+}
+
+@media (forced-colors: active) {
+  .units button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    outline-color: HighlightText;
   }
 }
 
