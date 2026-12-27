@@ -117,10 +117,13 @@ export function Bubble() {
       const h = box.current?.offsetHeight ?? 100;
       p.setFromMatrixPosition(at.matrixWorld).project(camera);
       const right = size.width - (box.current?.dataset.stage === 'menu' && size.width >= WIDE ? PANEL : 0);
+      // Unless there is room for a column, the wall's notice and buttons run along the bottom, see wall.css.
+      const column = size.width >= 1200 && size.width / size.height >= 1.6;
+      const bottom = box.current?.dataset.stage === 'wall' && !column ? 124 : 90;
       const beside = box.current?.dataset.stage === 'dish' && size.width >= WIDE;
       const x = ((p.x + 1) / 2) * size.width - (beside ? w : 0);
       const y = ((1 - p.y) / 2) * size.height + (beside ? h / 2 : 0);
-      return [Math.max(w, Math.min(right - w, x)), Math.min(size.height - (box.current?.dataset.stage === 'wall' ? 124 : 90), Math.max(h + TOP, y))];
+      return [Math.max(w, Math.min(right - w, x)), Math.min(size.height - bottom, Math.max(h + TOP, y))];
     };
   }, []);
 
