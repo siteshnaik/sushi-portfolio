@@ -24,20 +24,30 @@ export function usePlayer({ beat, volume, board, canvas, onMessage }: Options) {
   const kit = useRef<Kit>(null);
   const halt = useRef<() => void>(null);
   const level = useRef(volume);
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     level.current = volume;
     kit.current?.setVolume(volume);
   }, [volume]);
 
+  /** Suspends the audio once the last sounds have rung out. */
+  const doze = useCallback(() => {
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => {
+      if (!halt.current) void kit.current?.ctx.suspend();
+    }, 800);
+  }, []);
+
   /** Creates or wakes the audio. Only ever called from a click or key press. */
   const wake = useCallback(async () => {
+    clearTimeout(rest.current);
     try {
       if (!kit.current) {
         kit.current = createKit();
         kit.current.setVolume(level.current);
       }
-      if (kit.current.ctx.state !== 'running') await kit.current.ctx.resume();
+      await kit.current.ctx.resume(); // even if 'running': a suspend may be on its way
       return kit.current;
     } catch {
       setBroken(true);
@@ -49,7 +59,8 @@ export function usePlayer({ beat, volume, board, canvas, onMessage }: Options) {
     halt.current?.();
     halt.current = null;
     setPlaying(false);
-  }, []);
+    doze();
+  }, [doze]);
 
   const start = useCallback(async () => {
     if (halt.current) return;
@@ -110,8 +121,9 @@ export function usePlayer({ beat, volume, board, canvas, onMessage }: Options) {
       if (halt.current || broken) return;
       const ready = await wake();
       ready?.play(track, ready.ctx.currentTime + 0.01);
+      doze();
     },
-    [broken, wake],
+    [broken, doze, wake],
   );
 
   useEffect(() => {

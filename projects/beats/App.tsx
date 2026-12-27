@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Board } from './Board';
 import { type Beat, emptyGrid, load, presets, save, TEMPO } from './pattern';
 import { usePlayer } from './usePlayer';
@@ -15,6 +15,15 @@ export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = usePlayer({ beat: live, volume, board, canvas, onMessage: setMessage });
   const { audition } = player;
+  const swipedFrom = useRef(0);
+
+  /** A swipe that scrolls the page from a slider moves it first, so put the value back. */
+  const keepOnScroll = (set: (value: number) => void) => ({
+    onPointerDown: (e: PointerEvent<HTMLInputElement>) => {
+      swipedFrom.current = e.currentTarget.valueAsNumber;
+    },
+    onPointerCancel: () => set(swipedFrom.current),
+  });
 
   useEffect(() => {
     live.current = beat;
@@ -75,30 +84,35 @@ export function App() {
       </header>
 
       <div className="controls">
-        <div className="playbar">
-          <button
-            type="button"
-            className="button primary play"
-            disabled={player.broken}
-            onClick={() => {
-              setMessage('');
-              if (player.playing) player.stop();
-              else void player.start();
-            }}
-          >
-            <span aria-hidden="true">{player.playing ? '■' : '▶'}&nbsp;</span>
-            {player.playing ? 'Stop' : 'Play'}
-          </button>
-          <button
-            type="button"
-            className="button"
-            onClick={() => replace({ grid: emptyGrid(), tempo: beat.tempo }, 'Pattern cleared.')}
-          >
-            Clear
-          </button>
-          <button type="button" className="button" aria-disabled={!undo} onClick={bringBack}>
-            Undo
-          </button>
+        <div className="dock">
+          <div className="playbar">
+            <button
+              type="button"
+              className="button primary play"
+              disabled={player.broken}
+              onClick={() => {
+                setMessage('');
+                if (player.playing) player.stop();
+                else void player.start();
+              }}
+            >
+              <span aria-hidden="true">{player.playing ? '■' : '▶'}&nbsp;</span>
+              {player.playing ? 'Stop' : 'Play'}
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => replace({ grid: emptyGrid(), tempo: beat.tempo }, 'Pattern cleared.')}
+            >
+              Clear
+            </button>
+            <button type="button" className="button" aria-disabled={!undo} onClick={bringBack}>
+              Undo
+            </button>
+          </div>
+          <p className="notice" role="status">
+            {notice}
+          </p>
         </div>
         <div className="sliders">
           <label>
@@ -113,6 +127,7 @@ export function App() {
               max={TEMPO.max}
               value={beat.tempo}
               onChange={(e) => setBeat({ grid: beat.grid, tempo: e.target.valueAsNumber })}
+              {...keepOnScroll((tempo) => setBeat(({ grid }) => ({ grid, tempo })))}
             />
           </label>
           <label>
@@ -127,6 +142,7 @@ export function App() {
               max={100}
               value={volume}
               onChange={(e) => setVolume(e.target.valueAsNumber)}
+              {...keepOnScroll(setVolume)}
             />
           </label>
         </div>
@@ -143,9 +159,6 @@ export function App() {
             </button>
           ))}
         </div>
-        <p className="notice" role="status">
-          {notice}
-        </p>
       </div>
 
       <section className="tray" ref={board} aria-labelledby="pattern-title">

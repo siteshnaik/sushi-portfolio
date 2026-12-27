@@ -51,6 +51,71 @@ test('plays only after a click, highlights the step and stops', async ({ page })
   expect(await contexts(page)).toBe(1);
 });
 
+test('rests the audio after Stop, but not if Play was pressed again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { audio: AudioContext; AudioContext: typeof AudioContext };
+    w.AudioContext = class extends w.AudioContext {
+      constructor() {
+        super();
+        w.audio = this;
+      }
+    };
+  });
+  const state = () => page.evaluate(() => (window as unknown as { audio: AudioContext }).audio.state);
+  await page.goto(URL);
+  await button(page, 'Play').click();
+  await button(page, 'Stop').click();
+  await button(page, 'Play').click();
+  await page.waitForTimeout(1500);
+  expect(await state()).toBe('running');
+  await button(page, 'Stop').click();
+  await expect.poll(state).toBe('suspended');
+  // hearing a cell wakes it for a moment
+  await cell(page, 'Clap, step 1').click();
+  await expect.poll(state).toBe('running');
+  await expect.poll(state).toBe('suspended');
+});
+
+test('a swipe that scrolls from a slider leaves its value alone', async ({ page }) => {
+  await page.goto(URL);
+  for (const name of ['Tempo', 'Volume']) {
+    const slider = page.getByRole('slider', { name });
+    const before = await slider.inputValue();
+    await slider.dispatchEvent('pointerdown');
+    await slider.fill('73');
+    await slider.dispatchEvent('pointercancel');
+    await expect(slider).toHaveValue(before);
+  }
+});
+
+test('phone messages stay in view at the grid', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL);
+  await cell(page, 'Melody C, step 16').scrollIntoViewIfNeeded();
+  await button(page, 'Clear').click();
+  await expect(page.getByRole('status')).toHaveText('Pattern cleared.');
+  await expect(page.getByRole('status')).toBeInViewport();
+});
+
+test('grid and sliders are big enough to tap', async ({ page }) => {
+  for (const [width, height] of [
+    [1280, 720],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(URL);
+    const box = (await cell(page, 'Kick, step 1').boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(width === 844 ? 36 : 44);
+    expect((await page.getByRole('slider', { name: 'Tempo' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (height === 720) {
+      const tray = (await page.locator('.tray').boundingBox())!;
+      expect(tray.y + tray.height).toBeLessThanOrEqual(height);
+    }
+  }
+});
+
 test('stops when the tab is hidden', async ({ page }) => {
   await page.goto(URL);
   await button(page, 'Play').click();
