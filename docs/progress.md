@@ -11,7 +11,8 @@ Last updated 2026-12-27. The site is finished and pushed to `main`. It is **not 
 
 ## Test results
 - Type check: clean. Unit tests: 136 of 136 passed.
-- Browser tests: the final full run is still under way. Its result will replace this line.
+- Build: clean.
+- Browser tests: the final full `npm run check` passed, 167 of 167.
 
 All browser tests ran in **Chromium, not Firefox**. The cloud machine blocks the Firefox download, so nothing here has been checked in Firefox, the browser this project targets.
 
