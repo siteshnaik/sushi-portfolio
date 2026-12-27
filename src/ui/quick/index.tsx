@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { buildFacts, site, ticket, withName } from '@/shared/copy';
 import { identity } from '@/shared/identity';
 import { prefersReducedMotion } from '@/shared/motion';
@@ -55,6 +56,8 @@ const Lantern = () => (
   </svg>
 );
 
+const SampleMark = () => identity.sample && <span className="quick-sample">Sample</span>;
+
 function See3d() {
   if (!useSite((s) => s.can3d)) return null;
   return (
@@ -99,11 +102,23 @@ function Dish({ project }: { project: Project }) {
   );
 }
 
+/** Opened from another view, not by its own address: arriving on the site must not move the focus. */
+let opened = false;
+useSite.subscribe((s, before) => {
+  if (s.quick !== before.quick) opened = document.getElementById('root')!.hasChildNodes();
+});
+
 /** The 2D version of the whole site, shown while `quick` is true. */
 export function QuickMenu() {
   const name = useSite((s) => s.name);
   const time = useSite((s) => s.time);
   const { setPanel } = useSite.getState();
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // Start reading at the top. A jump to a section moves on to its own heading right after.
+  useEffect(() => {
+    if (opened) heading.current!.focus({ preventScroll: true });
+  }, []);
 
   return (
     <div className="quick" data-time={time}>
@@ -112,7 +127,7 @@ export function QuickMenu() {
         <div className="quick-cloth">
           <Lantern />
           <Lantern />
-          <h1>{withName(site.restaurant, name)}</h1>
+          <h1 ref={heading} tabIndex={-1}>{withName(site.restaurant, name)}</h1>
           <p>{identity.role}</p>
         </div>
         <div className="quick-flaps" aria-hidden="true">
@@ -128,9 +143,10 @@ export function QuickMenu() {
             <div className="quick-actions">
               <button type="button" className="button primary" onClick={() => setPanel('cv')}>Read the CV</button>
               <See3d />
+              {identity.codeUrl && <a className="button" href={identity.codeUrl}>View the code</a>}
               <button type="button" className="button" onClick={() => setPanel('name')}>Change the name</button>
             </div>
-            <p className="quick-small">{site.sampleNotice}</p>
+            {identity.sample && <p className="quick-small">{site.sampleNotice}</p>}
           </div>
           <div className="quick-board">
             <p className="quick-board-title">
@@ -162,10 +178,10 @@ export function QuickMenu() {
 
         <section aria-labelledby="quick-wall">
           <h2 id="quick-wall" tabIndex={-1}>On the wall</h2>
-          <p>{identity.wallNotice}</p>
+          {identity.sample && <p>{identity.wallNotice}</p>}
           <div className="quick-wall">
             <article className="quick-degree">
-              <span className="quick-sample">Sample</span>
+              <SampleMark />
               <h3>{identity.degree.title}</h3>
               <p>{withName(identity.degree.awardedTo, name)}</p>
               <p>{identity.degree.school}</p>
@@ -174,7 +190,7 @@ export function QuickMenu() {
               {identity.achievements.map((a) => (
                 <li key={a.title}>
                   <h3>{a.title}</h3>
-                  <span className="quick-sample">Sample</span>
+                  <SampleMark />
                   <p>{a.note}</p>
                 </li>
               ))}

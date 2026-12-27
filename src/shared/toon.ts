@@ -6,7 +6,7 @@ ramp.minFilter = ramp.magFilter = NearestFilter;
 ramp.unpackAlignment = 1;
 ramp.needsUpdate = true;
 
-// All materials here are shared. Never mutate or dispose one.
+// All materials here are shared. Never mutate one; only ReleaseOnLeave disposes them.
 const fixed = new Map<string, MeshToonMaterial>();
 const lit = new Map<ThemeColor, MeshToonMaterial>();
 const unlit = new Map<ThemeColor, MeshBasicMaterial>();

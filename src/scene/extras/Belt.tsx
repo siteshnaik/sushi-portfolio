@@ -14,12 +14,12 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { identity } from '@/shared/identity';
 import { anchors } from '@/shared/layout';
+import { prefersReducedMotion } from '@/shared/motion';
 import { food, outline, theme } from '@/shared/palette';
 import { useSite } from '@/shared/store';
 import { nightMix, themed } from '@/shared/toon';
 import { ball, box, cylinder, merge, painted, shade, shadow } from './kit';
 import { CELL, COLUMNS, drawSigns } from './signs';
-import { useExtras } from './state';
 
 // Built facing +z with the belt surface at y 0, then turned to face the room.
 const { skills } = identity;
@@ -88,6 +88,7 @@ export function Belt({ scale }: { scale: number }) {
   const moving = useRef<Mesh>(null);
   const ink = useRef<MeshBasicMaterial>(null);
   const travelled = useRef(0);
+  const laidOut = useRef(0); // the scale the plates were last placed for
   const [texture, setTexture] = useState<CanvasTexture | null>(null);
 
   useEffect(() => {
@@ -105,7 +106,10 @@ export function Belt({ scale }: { scale: number }) {
   }, []);
 
   useFrame((_, dt) => {
-    if (useSite.getState().stage === 'wall' && useExtras.getState().beltMoving) travelled.current += Math.min(dt, 0.1) * SPEED;
+    const running = useSite.getState().stage === 'wall' && !prefersReducedMotion();
+    if (!running && laidOut.current === scale) return;
+    laidOut.current = scale;
+    if (running) travelled.current += Math.min(dt, 0.1) * SPEED;
     const spacing = SPACING * scale;
     const train = spacing * skills.length;
     const corners = faces.attributes.position as BufferAttribute;
@@ -123,9 +127,9 @@ export function Belt({ scale }: { scale: number }) {
     }
     plates.current!.instanceMatrix.needsUpdate = true;
     corners.needsUpdate = true;
-    ink.current?.color.setScalar(1 - 0.18 * nightMix.value); // unlit, so it must dim by itself
     moving.current!.position.x = -(travelled.current % STRIP);
   });
+  useFrame(() => void ink.current?.color.setScalar(1 - 0.18 * nightMix.value)); // unlit, so it must dim by itself
 
   return (
     <>

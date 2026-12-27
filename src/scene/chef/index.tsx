@@ -27,6 +27,9 @@ export function Chef() {
     const site = useSite.getState();
     const reduced = prefersReducedMotion();
     brain.update(dt, site, reduced);
+    // From the street the curtain hides him.
+    rig.object.visible = camera.position.z < 6;
+    if (!rig.object.visible) return;
     rig.update({ dt, action: brain.action, t: brain.t, project: site.project, reduced, camera, pointer: pointer.current });
   });
 

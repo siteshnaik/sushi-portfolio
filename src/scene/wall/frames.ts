@@ -9,7 +9,7 @@ export interface Frame {
   title: string;
   /** Short name for the list. */
   label: string;
-  /** False only for the frame that tells how the site was really made. */
+  /** Never true for the frame that tells how the site was really made. */
   sample: boolean;
   lines: string[];
   look: Look;
@@ -28,7 +28,7 @@ const hung = (index: number, frame: Omit<Frame, 'title' | 'label' | 'sample' | '
   ...frame,
   title: achievements[index].title,
   label: achievements[index].title,
-  sample: true,
+  sample: identity.sample,
   lines: [achievements[index].note],
 });
 
@@ -38,7 +38,7 @@ export const frames: Frame[] = [
     id: 'degree',
     title: degree.title,
     label: 'Degree',
-    sample: true,
+    sample: identity.sample,
     lines: [degree.awardedTo, degree.school],
     look: 'moulding',
     color: theme.woodDark[0],

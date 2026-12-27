@@ -1,9 +1,11 @@
-import { Sheet } from '../../shared/Sheet';
-import { site, withName } from '../../shared/copy';
-import { identity } from '../../shared/identity';
-import { projects } from '../../shared/projects';
-import { useSite } from '../../shared/store';
+import { Sheet } from '@/shared/Sheet';
+import { site, withName } from '@/shared/copy';
+import { identity } from '@/shared/identity';
+import { projects } from '@/shared/projects';
+import { useSite } from '@/shared/store';
 import './cv.css';
+
+const mark = identity.sample ? ' (sample)' : '';
 
 /** The one-page CV, shown while `panel` is 'cv'. Printing shows only this sheet. */
 export function Cv() {
@@ -20,7 +22,7 @@ export function Cv() {
         <header>
           <h3>{name}</h3>
           <p className="cv-role">{identity.role}</p>
-          <p className="cv-stamp">Sample</p>
+          {identity.sample && <p className="cv-stamp">Sample</p>}
         </header>
         <p>{withName(site.profile, name)}</p>
         <section>
@@ -47,15 +49,15 @@ export function Cv() {
         <section>
           <h4>Education</h4>
           <p><strong>{identity.degree.title}</strong></p>
-          <p>{identity.degree.school} (sample)</p>
+          <p>{identity.degree.school}{mark}</p>
         </section>
         <section>
           <h4>Achievements</h4>
           <ul>
-            {identity.achievements.map((a) => <li key={a.title}>{a.title} (sample)</li>)}
+            {identity.achievements.map((a) => <li key={a.title}>{a.title}{mark}</li>)}
           </ul>
         </section>
-        <footer>{site.sampleNotice} {identity.wallNotice}</footer>
+        {identity.sample && <footer>{site.sampleNotice} {identity.wallNotice}</footer>}
       </article>
     </Sheet>
   );

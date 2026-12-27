@@ -22,13 +22,13 @@ function FrameList() {
 
   return (
     <section className="wall-panel" aria-label="Achievements wall">
-      <p className="wall-notice">{identity.wallNotice}</p>
+      {identity.sample && <p className="wall-notice">{identity.wallNotice}</p>}
       <ul className="wall-list">
         {frames.map((frame) => (
           <li key={frame.id}>
             <button
               type="button"
-              data-own={!frame.sample || undefined}
+              data-own={frame.look === 'paper' || undefined}
               onClick={() => setOpen(frame.id)}
               onPointerEnter={(e) => e.pointerType === 'mouse' && setLit(frame.id)}
               onPointerLeave={() => setLit(null)}
@@ -51,9 +51,9 @@ function Detail({ frame, onClose }: { frame: Frame; onClose: () => void }) {
     <Sheet title={frame.title} onClose={onClose} className="wall-sheet">
       <div className="wall-detail">
         <Picture frame={frame} name={name} />
-        {frame.sample ? (
+        {frame.look !== 'paper' ? (
           <div>
-            <p className="wall-sample">Sample</p>
+            {frame.sample && <p className="wall-sample">Sample</p>}
             {frame.lines.map((line) => (
               <p key={line}>{withName(line, name)}</p>
             ))}

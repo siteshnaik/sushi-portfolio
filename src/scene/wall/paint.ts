@@ -1,4 +1,5 @@
 import { withName } from '@/shared/copy';
+import { identity } from '@/shared/identity';
 import { food, hoverOutline as marigold, outline as ink, theme } from '@/shared/palette';
 import { type Art, type Frame, frames, pictureSize } from './frames';
 
@@ -73,6 +74,7 @@ function write(c: Ctx, text: string, x: number, y: number, width: number, size: 
 }
 
 function sampleTag(c: Ctx, x: number, y: number) {
+  if (!identity.sample) return;
   c.save();
   c.translate(x, y);
   c.rotate(-0.07);

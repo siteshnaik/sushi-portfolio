@@ -161,29 +161,19 @@ test('the bell and the cat work from the keyboard', async ({ page }) => {
   await expect(page.locator('.chef-bubble')).toContainText("You found the cat's secret!");
 });
 
-test('the skill belt moves, stops on request and lists every skill', async ({ page }) => {
+test('the skill belt moves, rests under reduced motion and lists every skill', async ({ page }) => {
   await page.goto('/?stage=wall&time=day&fps');
   await ready(page, 'wall');
   const list = page.getByRole('region', { name: 'Skills on the conveyor belt' }).getByRole('listitem');
   await expect(list).toHaveCount(8);
   const start = await beltAt(page);
   await expect.poll(() => beltAt(page)).not.toBe(start);
-  await page.getByRole('button', { name: 'Stop the skill belt' }).click();
-  await expect(page.getByRole('button', { name: 'Start the skill belt' })).toBeVisible();
-  const stopped = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => beltAt(page));
-  await page.evaluate(() => new Promise((done) => setTimeout(() => requestAnimationFrame(done), 300)));
-  expect(await beltAt(page)).toBe(stopped);
-});
-
-test('with reduced motion the belt waits for a click', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?stage=wall&time=day&fps');
-  await ready(page, 'wall');
-  const start = await beltAt(page);
-  await page.evaluate(() => new Promise((done) => setTimeout(() => requestAnimationFrame(done), 300)));
-  expect(await beltAt(page)).toBe(start);
-  await page.getByRole('button', { name: 'Start the skill belt' }).click();
-  await expect.poll(() => beltAt(page)).not.toBe(start);
+  const frames = () => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await frames();
+  const stopped = await beltAt(page);
+  await frames();
+  expect(await beltAt(page)).toBe(stopped);
 });
 
 for (const [place, address] of [

@@ -57,7 +57,7 @@ export function openAddress() {
   // Without 3D there is no such view, so stay in the Quick Menu.
   const stay = !useSite.getState().can3d && 'stage' in place;
   // A sheet's address does not say which view it lies over; the history entry does.
-  const under = 'panel' in place && place.panel ? placeOf(history.state?.under ?? '') : null;
+  const under = place.panel && history.state?.under ? placeOf(history.state.under) : null;
   useSite.setState({ ...under, ...place, ...(stay && { quick: true }) });
   const heading = stay ? quickHeading(place) : null;
   if (heading) requestAnimationFrame(() => document.getElementById(heading)?.focus());

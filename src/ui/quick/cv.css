@@ -157,3 +157,23 @@
     font-size: 8.5pt;
   }
 }
+
+/* On phones the stamp goes above, so a long name gets the full width. */
+@media screen and (max-width: 600px) {
+  .cv-paper header {
+    display: flex;
+    flex-direction: column;
+    padding-right: 0;
+  }
+
+  .cv-paper h3 {
+    font-size: 28px;
+  }
+
+  .cv-stamp {
+    position: static;
+    order: -1;
+    width: fit-content;
+    margin: 0 0 8px;
+  }
+}

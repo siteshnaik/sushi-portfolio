@@ -128,3 +128,45 @@ test('day and night stay as chosen after a reload', async ({ page }) => {
   await page.reload();
   await expect(toggle).not.toHaveAccessibleName(before!);
 });
+
+test('leaving the 3D lets go of the old renderer, and sheets let it rest', async ({ page }) => {
+  await page.addInitScript(() => {
+    const hub = new EventTarget();
+    hub.addEventListener('observe', (e) => {
+      const { detail } = e as CustomEvent;
+      if (detail.isScene) Object.assign(window, { scene: detail });
+    });
+    Object.assign(window, { __THREE_DEVTOOLS__: hub });
+  });
+  await page.goto('/?stage=wall&fps');
+  const listeners = () =>
+    page.evaluate(() => {
+      let most = 0;
+      (window as any).scene.traverse((o: any) => {
+        for (const part of [o.geometry, o.material].flat()) most = Math.max(most, part?._listeners?.dispose?.length ?? 0);
+      });
+      return most;
+    });
+  const drawn = () => expect(page.locator('output')).toContainText('calls');
+  await drawn();
+  const first = await listeners();
+  expect(first).toBeGreaterThan(0);
+  for (let i = 0; i < 3; i++) {
+    await button(page, 'Quick Menu').click();
+    await expect(page.locator('canvas')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await page.getByRole('button', { name: 'See the 3D restaurant' }).first().click();
+    await drawn();
+  }
+  expect(await listeners()).toBe(first);
+
+  const frame = () => page.evaluate(() => (window as any).scene.__r3f.root.getState().gl.info.render.frame as number);
+  await button(page, 'CV').click();
+  await page.getByRole('dialog').waitFor();
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+  const resting = await frame();
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 500)));
+  expect(await frame()).toBe(resting);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect.poll(frame).toBeGreaterThan(resting + 2);
+});

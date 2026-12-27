@@ -7,13 +7,6 @@
   bottom: 4px;
 }
 
-/* those buttons show their words from this width */
-@media (min-width: 1101px) {
-  .wall-panel {
-    left: 200px;
-  }
-}
-
 .wall-notice {
   width: fit-content;
   max-width: calc(100% - 24px);
