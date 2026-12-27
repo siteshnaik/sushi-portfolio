@@ -16,6 +16,7 @@ export const timeFromHour = (hour: number): TimeOfDay => (hour >= 6 && hour < 18
 export const cleanName = (raw: string) =>
   Array.from(raw.replace(/\s+/g, ' ').trim()).slice(0, NAME_MAX).join('').trim() || identity.name;
 
+const ASKED_3D_KEY = 'sushi.3d';
 const VIEWED_KEY = 'sushi.viewed';
 
 /** Kept for the visit, because opening a project leaves the page. */
@@ -27,6 +28,22 @@ function readViewed(): ProjectId[] {
     return []; // storage blocked or damaged
   }
 }
+
+/** Remembers for this visit that a phone visitor asked for the 3D. */
+const keepAsked = () => {
+  try {
+    sessionStorage.setItem(ASKED_3D_KEY, 'yes');
+  } catch {
+    // storage blocked: they will be asked again
+  }
+};
+const asked3d = () => {
+  try {
+    return sessionStorage.getItem(ASKED_3D_KEY) === 'yes';
+  } catch {
+    return false;
+  }
+};
 
 function readName() {
   try {
@@ -68,9 +85,9 @@ function hasWebGL() {
   }
 }
 
-/** Small screens load the 3D only once the visitor asks for it. Test links always do. */
-export const wants3d = (width: number, search: string) =>
-  width >= 768 || ['stage', 'fps'].some((key) => new URLSearchParams(search).has(key));
+/** Phones, also held sideways, load the 3D only once the visitor asks for it. Test links always do. */
+export const wants3d = (width: number, height: number, search: string) =>
+  (width >= 768 && height >= 480) || ['stage', 'fps'].some((key) => new URLSearchParams(search).has(key));
 
 interface State {
   stage: Stage;
@@ -127,12 +144,15 @@ export const useSite = create<State>()((set) => ({
   can3d,
   quick: !can3d,
   panel: null,
-  scene: wants3d(window.innerWidth, location.search),
+  scene: wants3d(window.innerWidth, window.innerHeight, location.search) || asked3d(),
   sceneReady: false,
   viewed: readViewed(),
   name: readName(),
   shout: { text: '', count: 0 },
-  enter: () => set({ stage: 'counter', scene: true, quick: false }),
+  enter: () => {
+    keepAsked();
+    set({ stage: 'counter', scene: true, quick: false });
+  },
   openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
   // Without the 3D there is no chef to wait for.
   serve: (project) => set((s) => ({ stage: 'dish', project, ingredient: null, served: !s.scene })),
@@ -147,7 +167,10 @@ export const useSite = create<State>()((set) => ({
   toggleTime: () => set((s) => ({ time: s.time === 'day' ? 'night' : 'day' })),
   setQuality: (quality) => set({ quality }),
   toggleSound: () => set((s) => ({ sound: !s.sound })),
-  setQuick: (quick) => set(quick ? { quick } : { quick, scene: true }),
+  setQuick: (quick) => {
+    if (!quick) keepAsked();
+    set(quick ? { quick } : { quick, scene: true });
+  },
   setPanel: (panel) => set({ panel }),
   setSceneReady: (sceneReady) => set({ sceneReady }),
   giveUp3d: () => set({ can3d: false, quick: true }),

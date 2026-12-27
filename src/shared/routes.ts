@@ -32,6 +32,17 @@ export function placeOf(hash: string) {
 const quickHeading = ({ stage, project }: Pick<Place, 'stage' | 'project'>) =>
   project ? `quick-${project}` : stage === 'wall' ? 'quick-wall' : stage === 'menu' ? 'quick-projects' : null;
 
+/** Opens the view in the address. Call it before the first render, so no view changes on arrival. */
+export function openAddress() {
+  const place = placeOf(location.hash);
+  if (!location.hash || !place) return;
+  // Without 3D there is no such view, so stay in the Quick Menu.
+  const stay = !useSite.getState().can3d && 'stage' in place;
+  useSite.setState(stay ? { ...place, quick: true } : place);
+  const heading = stay ? quickHeading(place) : null;
+  if (heading) requestAnimationFrame(() => document.getElementById(heading)?.focus());
+}
+
 /**
  * Keeps the address bar and the store in step, so links and the Back button work.
  * Every entry remembers the address before it. Returning there steps back in the
@@ -44,16 +55,9 @@ export function startRouting() {
   const replace = () => history.replaceState(history.state, '', addressOf(useSite.getState()));
 
   const follow = () => {
-    const place = placeOf(location.hash);
-    if (place) {
-      // Without 3D there is no such view, so stay in the Quick Menu.
-      const stay = !useSite.getState().can3d && 'stage' in place;
-      following = true;
-      useSite.setState(stay ? { ...place, quick: true } : place);
-      following = false;
-      const heading = stay ? quickHeading(place) : null;
-      if (heading) requestAnimationFrame(() => document.getElementById(heading)?.focus());
-    }
+    following = true;
+    openAddress();
+    following = false;
     replace();
   };
 
@@ -73,8 +77,7 @@ export function startRouting() {
     record(); // the visitor may have moved on in the meantime
   };
 
-  if (location.hash) follow();
-  else replace();
+  replace();
   const stop = useSite.subscribe((state, before) => {
     if (before.can3d && !state.can3d) replace(); // or Back would lead to the broken view again
     else record();

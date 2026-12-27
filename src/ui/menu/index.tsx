@@ -37,7 +37,7 @@ export function Interface() {
 
   // On small screens the 3D is an extra, so it always starts light.
   useEffect(() => {
-    if (!wants3d(window.innerWidth, location.search)) useSite.getState().setQuality('low');
+    if (!wants3d(window.innerWidth, window.innerHeight, location.search)) useSite.getState().setQuality('low');
   }, []);
 
   return (

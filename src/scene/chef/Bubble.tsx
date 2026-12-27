@@ -10,6 +10,7 @@ import './chef.css';
 const VISIBLE_SECONDS = 5;
 const EDGE = 12; // px kept free at the sides
 const TOP = 68; // px kept free for the bar
+const PANEL = 440; // px on the right under the menu or project card, on wide screens
 const WIDE = 700; // from this width the serving line goes beside his face, see chef.css
 
 type Topic = keyof typeof chefLines;
@@ -105,10 +106,11 @@ export function Bubble() {
       const w = (box.current?.offsetWidth ?? 260) / 2 + EDGE;
       const h = box.current?.offsetHeight ?? 100;
       p.setFromMatrixPosition(at.matrixWorld).project(camera);
+      const right = size.width - (box.current?.dataset.stage === 'menu' && size.width >= WIDE ? PANEL : 0);
       const beside = box.current?.dataset.stage === 'dish' && size.width >= WIDE;
       const x = ((p.x + 1) / 2) * size.width - (beside ? w : 0);
       const y = ((1 - p.y) / 2) * size.height + (beside ? h / 2 : 0);
-      return [Math.min(size.width - w, Math.max(w, x)), Math.min(size.height - 90, Math.max(h + TOP, y))];
+      return [Math.max(w, Math.min(right - w, x)), Math.min(size.height - 90, Math.max(h + TOP, y))];
     };
   }, []);
 

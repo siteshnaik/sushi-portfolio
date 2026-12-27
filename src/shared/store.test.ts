@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { identity } from './identity';
 import { placeOf } from './routes';
-import { cleanName, NAME_MAX, startFrom, timeFromHour, useSite } from './store';
+import { cleanName, NAME_MAX, startFrom, timeFromHour, useSite, wants3d } from './store';
 
 const initial = useSite.getInitialState();
 beforeEach(() => {
@@ -65,6 +65,11 @@ describe('name', () => {
     useSite.getState().setName('');
     expect(localStorage.getItem('sushi.name')).toBeNull(); // follows the default again
   });
+});
+
+it('loads the 3D by itself only on large screens', () => {
+  expect([[1280, 720], [844, 390], [390, 844]].map(([w, h]) => wants3d(w, h, ''))).toEqual([true, false, false]);
+  expect(wants3d(390, 844, '?fps')).toBe(true);
 });
 
 it('follows the clock', () => {

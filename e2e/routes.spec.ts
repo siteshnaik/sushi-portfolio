@@ -95,3 +95,16 @@ test('losing the graphics shows the drawn backdrop until they return', async ({ 
   await expect(loading).toHaveCount(0);
   await page.screenshot({ path: 'screenshots/routes-restored.png' });
 });
+
+test('a phone that asked for the 3D gets it again after a project', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  await expect(button(page, 'Enter restaurant')).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await button(page, 'Enter restaurant').click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.goto('/projects/tasks/index.html');
+  await page.getByRole('link', { name: 'Back to restaurant' }).click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Task Board' })).not.toBeFocused();
+});

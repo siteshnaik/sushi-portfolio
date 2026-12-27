@@ -69,3 +69,10 @@
 .chef-bubble:empty {
   visibility: hidden;
 }
+
+/* A phone held sideways has no free wall left, so this line is only read out. */
+@media (max-height: 480px) {
+  .chef-bubble[data-stage='wall'] {
+    opacity: 0;
+  }
+}
