@@ -4,8 +4,8 @@ import { useSite } from '@/shared/store';
 import { Icon } from './art';
 
 export function Bar() {
-  const { stage, time, name, scene } = useSite();
-  const { back, openMenu, lookAtWall, setPanel, toggleTime, setQuick } = useSite.getState();
+  const { stage, time, name, scene, still } = useSite();
+  const { back, openMenu, lookAtWall, setPanel, toggleTime, toggleStill, setQuick } = useSite.getState();
   const [open, setOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const more = useRef<HTMLButtonElement>(null);
@@ -30,6 +30,7 @@ export function Bar() {
       setQuick(true);
       requestAnimationFrame(() => document.getElementById(heading)?.focus());
     });
+  const motion = still ? 'Resume motion' : 'Pause motion';
   const next = time === 'day' ? 'night' : 'day';
 
   return (
@@ -104,6 +105,14 @@ export function Bar() {
               {next === 'night' ? 'Night' : 'Day'}
             </button>
           </li>
+          {scene && (
+            <li>
+              <button type="button" className="flap flap-motion" aria-label={motion} title={motion} onClick={toggleStill}>
+                <Icon name={still ? 'play' : 'pause'} />
+                <span>{motion}</span>
+              </button>
+            </li>
+          )}
           {/* On the street the landing panel already has this button. */}
           {stage !== 'street' && (
             <li>

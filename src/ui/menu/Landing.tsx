@@ -33,7 +33,7 @@ export function Landing() {
             : 'Quick Menu is fastest here. The 3D restaurant loads only if you enter.'}
         </p>
       </div>
-      <p className="menu-landing-notice menu-small">{site.sampleNotice}</p>
+      {identity.sample && <p className="menu-landing-notice menu-small">{site.sampleNotice}</p>}
     </section>
   );
 }

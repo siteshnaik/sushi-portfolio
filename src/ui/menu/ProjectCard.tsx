@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { identity } from '@/shared/identity';
 import { food } from '@/shared/palette';
 import { type IngredientId, ingredientMeaning, type Project, type ProjectId } from '@/shared/projects';
 import { addressOf } from '@/shared/routes';
@@ -49,6 +50,7 @@ function CopyLink({ project }: { project: Project }) {
 export function ProjectCard({ project }: { project: Project }) {
   const served = useSite((s) => s.served);
   const lifted = useSite((s) => s.ingredient);
+  const scene = useSite((s) => s.scene);
   const { lift } = useSite.getState();
   const [folded, setFolded] = useState(false); // phones only, see menu.css
   const list = useRef<HTMLUListElement>(null);
@@ -96,7 +98,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <h3>Key decision</h3>
         <p>{project.decision}</p>
         <h3>Built with</h3>
-        <p className="menu-small">Pick one to lift it off the plate.</p>
+        {scene && <p className="menu-small">Pick one to lift it off the plate.</p>}
         <ul ref={list} className="menu-ingredients">
           {ingredients.map((id) => {
             const { label, note } = project.ingredients[id];
@@ -122,6 +124,11 @@ export function ProjectCard({ project }: { project: Project }) {
         <a className="button primary" href={project.href}>
           Open live project
         </a>
+        {identity.codeUrl && (
+          <a className="button" href={identity.codeUrl}>
+            View the code
+          </a>
+        )}
         <CopyLink project={project} />
       </footer>
     </section>

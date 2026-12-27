@@ -227,6 +227,17 @@
   display: none;
 }
 
+/* Room for the name: only the icon shows, the words are its label. */
+@media (min-width: 900px) {
+  .flap-motion {
+    padding: 0 13px;
+  }
+
+  .flap-motion span {
+    display: none;
+  }
+}
+
 /* Landing: low and wide, so the shop stays in full view */
 .menu-landing {
   position: fixed;
@@ -234,7 +245,7 @@
   bottom: 20px;
   left: 50%;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr minmax(auto, 310px);
   gap: 2px 32px;
   align-items: center;
   width: min(900px, calc(100vw - 152px));
@@ -585,7 +596,16 @@
 }
 
 .name-choices [aria-pressed='true'] {
+  gap: 8px;
   background: var(--celadon);
+}
+
+@media (forced-colors: active) {
+  .name-choices [aria-pressed='true'] {
+    forced-color-adjust: none;
+    color: SelectedItemText;
+    background: SelectedItem;
+  }
 }
 
 .name-sheet label {
@@ -620,6 +640,8 @@
     top: 62px;
     right: 0;
     width: 200px;
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
     border-top: 0;
   }
 
@@ -691,6 +713,11 @@
 
   .menu-landing .menu-landing-notice {
     margin-top: 8px;
+  }
+
+  /* The last line is the one beside the sound button. */
+  .menu-landing .menu-landing-notice,
+  .menu-landing-actions:last-child .menu-small {
     display: flex;
     align-items: center;
     min-height: 62px;
@@ -700,6 +727,7 @@
   .counter-choices {
     right: 10px;
     left: 74px;
+    flex-wrap: wrap;
     gap: 8px;
     translate: none;
   }
@@ -715,7 +743,7 @@
   }
 
   .menu-card {
-    max-height: max(41dvh, 310px);
+    max-height: max(41dvh, 240px);
   }
 
   .menu-side-head {
@@ -794,16 +822,62 @@
   }
 }
 
+/* Small phones: the card gives up its drawing to keep room for the text. */
+@media (max-width: 699px) and (max-height: 700px) {
+  .menu-card .menu-side-head {
+    padding-block: 4px;
+  }
+
+  .menu-card .dish-art {
+    display: none;
+  }
+
+  .menu-card .menu-side-foot {
+    min-height: 60px;
+    padding-block: 6px 8px;
+  }
+
+  .menu-card .menu-side-foot .button {
+    min-height: 44px;
+  }
+}
+
 /* Phones on their side */
 @media (max-height: 480px) {
   .menu-landing {
     bottom: 8px;
+    max-height: calc(100dvh - 76px);
     padding-block: 8px 6px;
+    overflow-y: auto;
   }
 
   .menu-side {
     top: 68px;
     max-height: calc(100dvh - 76px);
+  }
+}
+
+/* The bell and the cat lie in a row beside the sound button there. */
+@media (max-height: 480px) and (max-width: 767px) {
+  .counter-choices {
+    right: 10px;
+    bottom: 72px;
+    left: 10px;
+    justify-content: center;
+    translate: none;
+  }
+}
+
+/* Too low for a fixed head and foot, so the whole panel scrolls. */
+@media (max-height: 340px) {
+  .menu-side {
+    overflow-y: auto;
+  }
+
+  .menu-side .menu-side-body,
+  .menu-side .menu-card-peek {
+    flex: none;
+    overflow: visible;
   }
 }
 

@@ -3,6 +3,7 @@ import { site, withName } from '@/shared/copy';
 import { identity } from '@/shared/identity';
 import { Sheet } from '@/shared/Sheet';
 import { cleanName, NAME_MAX, useSite } from '@/shared/store';
+import { Icon } from './art';
 
 /** Shown while `panel` is 'name', over the 3D and the Quick Menu. */
 export function NameDialog() {
@@ -29,6 +30,7 @@ function Dialog() {
             aria-pressed={preview === choice}
             onClick={() => setDraft(choice)}
           >
+            {preview === choice && <Icon name="check" />}
             {choice}
           </button>
         ))}

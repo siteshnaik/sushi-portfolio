@@ -155,6 +155,78 @@ test('focus follows the view, but not on the first load', async ({ page }) => {
   await stageIs(page, 'menu');
 });
 
+test('a direct link arrives without a focus frame', async ({ page }) => {
+  await without3d(page);
+  for (const address of ['menu', 'counter', 'project/tasks']) {
+    await page.goto('about:blank');
+    await page.goto(`/#/${address}`);
+    await expect(button(page, 'Back')).toBeVisible();
+    await expect(page.locator('body')).toBeFocused();
+  }
+});
+
+test('all movement can be paused', async ({ page }) => {
+  await without3d(page);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.addInitScript(() => localStorage.setItem('sushi.name', 'Maximiliana Wolfeschlege'));
+  await page.goto('/?stage=menu&time=day');
+  await noSideScroll(page);
+  await expect(button(page, 'Quick Menu')).toBeInViewport({ ratio: 1 });
+  await button(page, 'Pause motion').click();
+  await expect(button(page, 'Pause motion')).toHaveCount(0);
+  await button(page, 'Resume motion').click();
+  await page.setViewportSize(phone);
+  await button(page, 'More').click();
+  await expect(page.getByText('Pause motion')).toBeVisible();
+});
+
+test('the landing keeps the name on one line beside the buttons', async ({ page }) => {
+  for (const [width, height] of [[740, 360], [760, 331], [700, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?time=day');
+    const name = page.getByRole('heading', { level: 1 });
+    await expect(name).toBeInViewport({ ratio: 1 });
+    expect((await name.boundingBox())!.height).toBeLessThan(50);
+  }
+});
+
+test('nothing is out of reach on very low screens', async ({ page }) => {
+  await without3d(page);
+  for (const [width, height] of [[844, 390], [667, 331], [640, 300], [320, 256]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank');
+    await page.goto('/?time=day');
+    const landing = page.getByRole('region', { name: 'Rohan' });
+    const top = (await landing.boundingBox())!.y;
+    const sign = (await button(page, /change the name/).boundingBox())!;
+    expect(top).toBeGreaterThanOrEqual(sign.y + sign.height);
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+    await page.getByText('Demo portfolio').scrollIntoViewIfNeeded();
+    await expect(page.getByText('Demo portfolio')).toBeInViewport({ ratio: 0.95 });
+
+    await page.goto('about:blank');
+    await page.goto('/#/project/tasks');
+    // the scrolling part is tall enough to read in
+    const room = await card(page).evaluate((el) => {
+      const body = el.querySelector('.menu-side-body')!;
+      return el.scrollHeight > el.clientHeight + 4 ? el.clientHeight : body.clientHeight;
+    });
+    expect(room).toBeGreaterThan(130);
+    await button(page, 'Copy link').focus();
+    await expect(button(page, 'Copy link')).toBeInViewport({ ratio: 0.95 });
+
+    await page.goto('about:blank');
+    await page.goto('/?stage=counter');
+    for (const name of ['See the menu', 'Look at the wall', 'Ring the bell'])
+      await button(page, name).click({ trial: true }); // fails if something covers it
+
+    await button(page, 'More').click();
+    const last = page.locator('.flap-quick');
+    await last.focus();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
+  }
+});
+
 test('the name can be changed, cancelled and reset', async ({ page }) => {
   await without3d(page);
   await page.goto('/?time=day');
@@ -172,6 +244,8 @@ test('the name can be changed, cancelled and reset', async ({ page }) => {
 
   await sign.click();
   await button(page, 'Souta-kun').click();
+  await expect(button(page, 'Souta-kun').locator('svg')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Rohan' }).locator('svg')).toHaveCount(0);
   await button(page, 'Hang the new sign').click();
   await expect(sign).toContainText('Sushi Souta-kun');
 
@@ -246,5 +320,7 @@ test.describe('phone', () => {
     await page.screenshot({ path: 'screenshots/menu-folded.png' });
     await button(page, 'More about Task Board').click();
     await expect(card(page).getByRole('heading', { name: 'Built with' })).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 640 });
+    expect(await height()).toBeLessThanOrEqual(270); // the plate ends at about 365 px
   });
 });
