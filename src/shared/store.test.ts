@@ -6,6 +6,7 @@ import { cleanName, NAME_MAX, startFrom, timeFromHour, useSite } from './store';
 const initial = useSite.getInitialState();
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   useSite.setState(initial, true);
 });
 
@@ -61,6 +62,8 @@ describe('name', () => {
     useSite.getState().setName('Souta-kun');
     expect(useSite.getState().name).toBe('Souta-kun');
     expect(localStorage.getItem('sushi.name')).toBe('Souta-kun');
+    useSite.getState().setName('');
+    expect(localStorage.getItem('sushi.name')).toBeNull(); // follows the default again
   });
 });
 

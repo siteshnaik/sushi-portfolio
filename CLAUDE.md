@@ -26,6 +26,7 @@ Cartoon 3D sushi restaurant portfolio. Vite, React 19, TypeScript, React Three F
 - Signals: `skips` changes when the visitor skips, so jump to the end state. `served` turns true when the chef calls `finishServing()`.
 - Open any view directly: `?stage=dish&project=game&time=night`, plus `&fps` for the counter.
 - `routes.ts`: every view has an address (`#/project/tasks`, `#/menu`, `#/wall`, `#/quick`, `#/cv`, `#/contact`). It follows the store by itself.
+- `can3d` is false without WebGL or after the 3D failed; then only the Quick Menu shows.
 - `panel` opens HTML sheets, `scene`/`sceneReady` say if the 3D is wanted and drawn, `viewed` lists served projects.
 - `Sheet.tsx` is the modal for every panel. `styles.css` has the color variables, `.panel`, `.button` and `.button.primary`.
 - `say(text)` makes the chef call out a line, such as `chefLines.bell`.

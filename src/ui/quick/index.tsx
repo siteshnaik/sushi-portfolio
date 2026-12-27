@@ -56,8 +56,7 @@ const Lantern = () => (
 );
 
 function See3d() {
-  // `quick` only starts true when the browser has no WebGL2.
-  if (useSite.getInitialState().quick) return null;
+  if (!useSite((s) => s.can3d)) return null;
   return (
     <button type="button" className="button" onClick={() => useSite.getState().setQuick(false)}>
       See the 3D restaurant

@@ -15,7 +15,7 @@ class SceneGuard extends Component<{ children: ReactNode }, { failed: boolean }>
     return { failed: true };
   }
   componentDidCatch() {
-    useSite.getState().setQuick(true);
+    useSite.getState().giveUp3d();
   }
   render() {
     return this.state.failed ? null : this.props.children;

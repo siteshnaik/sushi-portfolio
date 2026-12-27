@@ -1,4 +1,4 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { useSite } from './store';
 
@@ -10,9 +10,29 @@ export function SceneHealth() {
   const drawn = useRef(false);
   const slow = useRef({ frames: 0, seconds: 0 }).current;
 
-  useEffect(() => () => useSite.getState().setSceneReady(false), []);
+  const canvas = useThree((s) => s.gl.domElement);
+  const lost = useRef(false);
+
+  useEffect(() => {
+    // The browser may take the graphics away; the drawn backdrop then stands in.
+    const onLost = () => {
+      lost.current = true;
+      useSite.getState().setSceneReady(false);
+    };
+    const onRestored = () => {
+      lost.current = drawn.current = false;
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+      useSite.getState().setSceneReady(false);
+    };
+  }, [canvas]);
 
   useFrame((_, dt) => {
+    if (lost.current) return;
     if (!drawn.current) {
       drawn.current = true;
       useSite.getState().setSceneReady(true);

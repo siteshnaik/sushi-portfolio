@@ -28,25 +28,60 @@ export function placeOf(hash: string) {
   return { ...closed, stage, project: null };
 }
 
-/** Keeps the address bar and the store in step, so links and the Back button work. */
+/** Where the Quick Menu keeps the content of a 3D view. */
+const quickHeading = ({ stage, project }: Pick<Place, 'stage' | 'project'>) =>
+  project ? `quick-${project}` : stage === 'wall' ? 'quick-wall' : stage === 'menu' ? 'quick-projects' : null;
+
+/**
+ * Keeps the address bar and the store in step, so links and the Back button work.
+ * Every entry remembers the address before it. Returning there steps back in the
+ * history instead of adding to it, so the browser's Back never reopens a closed sheet.
+ */
 export function startRouting() {
+  let following = false;
+  let steppingBack = false;
+
+  const replace = () => history.replaceState(history.state, '', addressOf(useSite.getState()));
+
   const follow = () => {
     const place = placeOf(location.hash);
-    if (!place) return;
-    // Without WebGL there is no 3D view to go to, so stay in the Quick Menu.
-    const stay = !canShow3d && 'quick' in place;
-    useSite.setState(stay ? { ...place, quick: true } : place);
+    if (place) {
+      // Without 3D there is no such view, so stay in the Quick Menu.
+      const stay = !useSite.getState().can3d && 'stage' in place;
+      following = true;
+      useSite.setState(stay ? { ...place, quick: true } : place);
+      following = false;
+      const heading = stay ? quickHeading(place) : null;
+      if (heading) requestAnimationFrame(() => document.getElementById(heading)?.focus());
+    }
+    replace();
   };
-  const canShow3d = !useSite.getState().quick;
+
+  const record = () => {
+    const now = location.hash || '#/';
+    const address = addressOf(useSite.getState());
+    if (following || steppingBack || address === now) return;
+    if (history.state?.from === address) {
+      steppingBack = true;
+      history.back();
+    } else history.pushState({ from: now }, '', address);
+  };
+
+  const onPop = () => {
+    if (!steppingBack) return follow();
+    steppingBack = false;
+    record(); // the visitor may have moved on in the meantime
+  };
+
   if (location.hash) follow();
-  history.replaceState(null, '', addressOf(useSite.getState()));
-  const stop = useSite.subscribe((state) => {
-    const address = addressOf(state);
-    if (address !== (location.hash || '#/')) history.pushState(null, '', address);
+  else replace();
+  const stop = useSite.subscribe((state, before) => {
+    if (before.can3d && !state.can3d) replace(); // or Back would lead to the broken view again
+    else record();
   });
-  window.addEventListener('popstate', follow);
+  window.addEventListener('popstate', onPop);
   return () => {
     stop();
-    window.removeEventListener('popstate', follow);
+    window.removeEventListener('popstate', onPop);
   };
 }

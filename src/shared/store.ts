@@ -16,6 +16,18 @@ export const timeFromHour = (hour: number): TimeOfDay => (hour >= 6 && hour < 18
 export const cleanName = (raw: string) =>
   Array.from(raw.replace(/\s+/g, ' ').trim()).slice(0, NAME_MAX).join('').trim() || identity.name;
 
+const VIEWED_KEY = 'sushi.viewed';
+
+/** Kept for the visit, because opening a project leaves the page. */
+function readViewed(): ProjectId[] {
+  try {
+    const ids: unknown = JSON.parse(sessionStorage.getItem(VIEWED_KEY) ?? '[]');
+    return Array.isArray(ids) ? projects.map((p) => p.id).filter((id) => ids.includes(id)) : [];
+  } catch {
+    return []; // storage blocked or damaged
+  }
+}
+
 function readName() {
   try {
     return cleanName(localStorage.getItem(NAME_KEY) ?? '');
@@ -71,6 +83,8 @@ interface State {
   time: TimeOfDay;
   quality: Quality;
   sound: boolean;
+  /** False without WebGL, or once the 3D scene has failed to load. */
+  can3d: boolean;
   /** The 2D version is showing and the 3D scene is not mounted. */
   quick: boolean;
   panel: Panel | null;
@@ -97,9 +111,12 @@ interface State {
   setQuick: (quick: boolean) => void;
   setPanel: (panel: Panel | null) => void;
   setSceneReady: (ready: boolean) => void;
+  giveUp3d: () => void;
   setName: (name: string) => void;
   say: (text: string) => void;
 }
+
+const can3d = hasWebGL();
 
 export const useSite = create<State>()((set) => ({
   ...startFrom(location.search),
@@ -107,16 +124,18 @@ export const useSite = create<State>()((set) => ({
   skips: 0,
   quality: 'high',
   sound: false,
-  quick: !hasWebGL(),
+  can3d,
+  quick: !can3d,
   panel: null,
   scene: wants3d(window.innerWidth, location.search),
   sceneReady: false,
-  viewed: [],
+  viewed: readViewed(),
   name: readName(),
   shout: { text: '', count: 0 },
   enter: () => set({ stage: 'counter', scene: true, quick: false }),
   openMenu: () => set({ stage: 'menu', project: null, ingredient: null }),
-  serve: (project) => set({ stage: 'dish', project, ingredient: null, served: false }),
+  // Without the 3D there is no chef to wait for.
+  serve: (project) => set((s) => ({ stage: 'dish', project, ingredient: null, served: !s.scene })),
   finishServing: () =>
     set((s) => (s.stage === 'dish' && s.project ? { served: true } : {})),
   skip: () => set((s) => ({ skips: s.skips + 1 })),
@@ -131,10 +150,12 @@ export const useSite = create<State>()((set) => ({
   setQuick: (quick) => set(quick ? { quick } : { quick, scene: true }),
   setPanel: (panel) => set({ panel }),
   setSceneReady: (sceneReady) => set({ sceneReady }),
+  giveUp3d: () => set({ can3d: false, quick: true }),
   setName: (raw) => {
     const name = cleanName(raw);
     try {
-      localStorage.setItem(NAME_KEY, name);
+      if (name === identity.name) localStorage.removeItem(NAME_KEY);
+      else localStorage.setItem(NAME_KEY, name);
     } catch {
       // storage blocked: the name still applies for this visit
     }
@@ -145,7 +166,14 @@ export const useSite = create<State>()((set) => ({
 
 /** Every served dish counts as viewed, also one opened by its own link. */
 const remember = ({ served, project, viewed }: State) => {
-  if (served && project && !viewed.includes(project)) useSite.setState({ viewed: [...viewed, project] });
+  if (!served || !project || viewed.includes(project)) return;
+  const all = [...viewed, project];
+  try {
+    sessionStorage.setItem(VIEWED_KEY, JSON.stringify(all));
+  } catch {
+    // storage blocked: it still counts until the page closes
+  }
+  useSite.setState({ viewed: all });
 };
 remember(useSite.getState());
 useSite.subscribe(remember);
