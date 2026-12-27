@@ -92,7 +92,7 @@ export function startRouting() {
     replace();
   };
 
-  const record = () => {
+  const record = (before?: Panel | null) => {
     const now = location.hash || '#/';
     const state = useSite.getState();
     const address = addressOf(state);
@@ -100,6 +100,8 @@ export function startRouting() {
     if (history.state?.from === address) {
       steppingBack = true;
       history.back();
+    } else if (before && state.panel) {
+      history.replaceState(history.state, '', address); // one sheet took the place of another
     } else history.pushState({ from: now, under: addressOf({ ...state, panel: null }) }, '', address);
   };
 
@@ -113,8 +115,11 @@ export function startRouting() {
   document.title = titleOf(useSite.getState());
   const stop = useSite.subscribe((state, before) => {
     document.title = titleOf(state);
-    if (before.can3d && !state.can3d) replace(); // or Back would lead to the broken view again
-    else record();
+    if (before.can3d && !state.can3d) {
+      replace(); // or Back would lead to the broken view again
+      const heading = quickHeading(state);
+      if (heading) focusWhenDrawn(heading);
+    } else record(before.panel);
   });
   window.addEventListener('popstate', onPop);
   return () => {

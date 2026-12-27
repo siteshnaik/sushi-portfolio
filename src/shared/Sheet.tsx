@@ -18,7 +18,14 @@ export function Sheet({ title, onClose, children, className = '' }: Props) {
   useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      // After a reload, or when the opener is gone, nothing gets the focus back.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return;
+        document.querySelector<HTMLElement>('[data-view-heading]')?.focus({ preventScroll: true });
+      });
+    };
   }, []);
 
   return (

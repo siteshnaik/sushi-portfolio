@@ -238,3 +238,10 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+/* Here the panel fills the screen and would lie under the buttons. */
+@media (max-height: 340px) {
+  .extras:is([data-stage='menu'], [data-stage='dish']) {
+    display: none;
+  }
+}

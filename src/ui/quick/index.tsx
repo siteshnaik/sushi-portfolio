@@ -127,7 +127,7 @@ export function QuickMenu() {
         <div className="quick-cloth">
           <Lantern />
           <Lantern />
-          <h1 ref={heading} tabIndex={-1}>{withName(site.restaurant, name)}</h1>
+          <h1 ref={heading} tabIndex={-1} data-view-heading>{withName(site.restaurant, name)}</h1>
           <p>{identity.role}</p>
         </div>
         <div className="quick-flaps" aria-hidden="true">

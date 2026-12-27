@@ -350,3 +350,24 @@ test('works when storage is blocked', async ({ page }) => {
   await addTask(page, 'To do', 'Only for now');
   await expect(titles(page, 'To do')).toHaveCount(3);
 });
+
+test('another tab can restore or delete the task at hand', async ({ page, context }) => {
+  await page.goto(URL);
+  const other = await context.newPage();
+  await other.goto(URL);
+
+  // Deleted here, but saved again there: an old Undo must not bring back the old text.
+  await other.getByRole('button', { name: /^Edit/ }).first().click();
+  await other.getByRole('textbox', { name: 'Task title' }).fill('Newer text');
+  await page.getByRole('button', { name: /^Delete/ }).first().click();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await other.keyboard.press('Enter');
+  await expect(titles(page, 'To do').first()).toHaveText('Newer text');
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+
+  await handle(page, 'Newer text').focus();
+  await page.keyboard.press('Space');
+  await other.getByRole('button', { name: /^Delete/ }).first().click();
+  await expect(page.getByText('That task was deleted in another tab.')).toBeAttached();
+  await expect(page.locator('[data-focus^="add:"]').first()).toBeFocused();
+});

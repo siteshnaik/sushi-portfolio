@@ -81,6 +81,7 @@ export function App() {
       if (editing) setEditing({ ...editing, gone });
       // A card that changes column is drawn anew and would drop the focus.
       focusNext.current = (document.activeElement as HTMLElement).dataset.focus ?? '';
+      if (deleted && find(next, deleted.task.id)) setDeleted(null); // the other tab brought it back
       received.current = next;
       setBoard(next);
     };
@@ -138,7 +139,12 @@ export function App() {
     if (!current) return;
     setMoving(null);
     setGhost(null);
-    if (!find(board, current.id)) return;
+    if (!find(board, current.id)) {
+      if (deleted?.task.id === current.id) return; // deleted here, and already announced
+      focusNext.current = `add:${current.to.column}`;
+      setMessage('That task was deleted in another tab.');
+      return;
+    }
     if (current.by === 'keys') focusNext.current = `handle:${current.id}`;
     setMessage(`Move cancelled. ${title(current.id)} is back in ${where(board, current.id)}.`);
   }
@@ -245,8 +251,7 @@ export function App() {
 
   function undo() {
     const { task, at } = deleted!;
-    // Another tab may have brought the task back already.
-    const next = insert(remove(board, task.id), task, at);
+    const next = insert(board, task, at);
     setBoard(next);
     setDeleted(null);
     focusNext.current = `handle:${task.id}`;

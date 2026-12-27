@@ -171,7 +171,8 @@ export const useSite = create<State>()((set) => ({
   toggleSound: () => set((s) => ({ sound: !s.sound })),
   toggleStill: () => {
     motion.still = !motion.still;
-    set({ still: motion.still });
+    // Moves under way finish at once, as when the visitor skips them.
+    set((s) => ({ still: motion.still, skips: s.skips + (motion.still ? 1 : 0) }));
   },
   setQuick: (quick) => {
     if (!quick) keep(ASKED_3D_KEY, 'yes');

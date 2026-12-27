@@ -59,6 +59,7 @@ test('if the 3D cannot load, the Quick Menu takes over and Back still leaves', a
   await page.goto('/#/project/weather');
   await at(page, '#/quick');
   await expect(page.getByRole('button', { name: 'See the 3D restaurant' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Weather Dashboard' })).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(/favicon\.svg$/);
 });
@@ -116,6 +117,7 @@ test('a reloaded sheet closes to the view it was opened from', async ({ page }) 
   await page.reload();
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).first().click();
   await at(page, '#/project/game');
+  await expect(page.getByRole('heading', { name: 'Arcade Game' })).toBeFocused();
   await expect(page.locator('main')).toHaveAttribute('data-stage', 'dish');
 });
 
@@ -186,4 +188,22 @@ test('without WebGL a project link opens that project in the Quick Menu', async 
   await page.goto('/#/project/beats');
   await expect(page.getByRole('heading', { name: 'Beat Maker' })).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Beat Maker' })).toBeInViewport();
+});
+
+test('a CV opened from the ticket closes to the view, and Back does not reopen it', async ({ page }) => {
+  await page.goto('/#/counter');
+  await button(page, 'See the menu').click();
+  await button(page, 'Contact').click();
+  const ticket = page.getByRole('dialog', { name: 'Order Ticket' });
+  await ticket.getByLabel('Your name').fill('Ana');
+  await ticket.getByLabel('Your email').fill('ana@example.com');
+  await ticket.getByLabel('A website').check();
+  await ticket.getByRole('button', { name: 'Ring the bell' }).click();
+  await ticket.getByRole('button', { name: 'Read the CV' }).click();
+  await at(page, '#/cv');
+  await page.keyboard.press('Escape');
+  await at(page, '#/menu');
+  await expect(button(page, 'Contact')).toBeFocused();
+  await page.goBack();
+  await at(page, '#/counter');
 });
